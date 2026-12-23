@@ -16,8 +16,6 @@
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- ZXing 扫码降级识别库（iOS Safari / 旧内核兼容） -->
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <!-- Firebase Compat SDK (CDN) 用于真正的 Firestore 实时云端同步 -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -304,18 +302,6 @@
               <div id="dashLowStockList" class="space-y-2"></div>
             </div>
           </div>
-
-          <!-- 今日卖出商品明细 -->
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="receipt-text" class="w-4 h-4 text-indigo-600"></i>
-                <span data-i18n="todaySoldItems">今日卖出商品明细</span>
-              </h2>
-              <span id="dashTodaySoldSkuCount" class="text-[11px] font-bold text-slate-400">0 SKU</span>
-            </div>
-            <div id="dashTodaySoldList" class="divide-y divide-slate-100 text-xs"></div>
-          </div>
         </section>
 
         <!-- 视图2：收银台 POS -->
@@ -325,7 +311,7 @@
               <div class="flex gap-2">
                 <div class="flex-1 relative">
                   <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input id="posSearchInput" type="text" oninput="renderPosProducts()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称、规格或条码..."
+                  <input id="posSearchInput" type="text" oninput="renderPosProducts()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称或条码..."
                     class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <button type="button" onclick="openScanner('pos')" class="px-3.5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
@@ -379,7 +365,7 @@
             </div>
             <div id="purchaseSelectedPreview" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100"></div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="selectProduct">选择商品 / 子规格</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="selectProduct">选择商品</label>
               <select id="purchaseProductSelect" onchange="onPurchaseProductChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"></select>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -437,7 +423,7 @@
             </div>
             <div id="returnSelectedPreview" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100"></div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="selectProduct">选择商品 / 子规格</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="selectProduct">选择商品</label>
               <select id="returnProductSelect" onchange="onReturnProductChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"></select>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -490,7 +476,7 @@
           <div class="flex gap-2">
             <div class="flex-1 relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="productSearchInput" type="text" oninput="renderProductsList()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称、子规格或条码..."
+              <input id="productSearchInput" type="text" oninput="renderProductsList()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称或条码..."
                 class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <button type="button" onclick="openProductModal('')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
@@ -581,6 +567,7 @@
             <button type="button" onclick="saveRates()" class="w-full py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow" data-i18n="save">保存设置</button>
           </div>
           <div id="subPanel-qr" class="hidden space-y-4">
+            <!-- ☁️ 云端实时同步 (Firebase Firestore) 配置卡片 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-extrabold text-indigo-700 flex items-center gap-1.5">
@@ -592,7 +579,7 @@
               <div class="space-y-2.5">
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="storeSyncIdLabel">店铺专属同步 ID（多台设备填同一个 ID 即可互通）</label>
-                  <input id="cloudStoreIdInput" type="text" placeholder="例如：jojo-mdy" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <input id="cloudStoreIdInput" type="text" placeholder="例如：myshop01" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="firebaseConfigLabel">Firebase 配置 JSON（可直接粘贴 firebaseConfig 对象）</label>
@@ -637,9 +624,9 @@
     </div>
   </div>
 
-  <!-- ==================== 弹窗：新增 / 编辑商品（含子商品/规格） ==================== -->
+  <!-- ==================== 弹窗：新增 / 编辑商品 ==================== -->
   <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto space-y-3">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="productModalTitle" class="text-base font-extrabold text-slate-900">商品</h3>
         <button type="button" onclick="closeModal('productModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -665,66 +652,45 @@
           </div>
         </div>
       </div>
-
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="prodName">商品名称（母商品） *</label>
-        <input id="prodName" type="text" placeholder="例如：矿泉水" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+        <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="prodName">商品名称 *</label>
+        <input id="prodName" type="text" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="barcode">条形码</label>
+        <div class="flex gap-2">
+          <input id="prodBarcode" type="text" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          <button type="button" onclick="openScanner('product')" class="px-3 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-bold" data-i18n="scan">扫码</button>
+          <button type="button" onclick="generateBarcode()" class="px-3 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold" data-i18n="random">随机</button>
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div><label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="category">分类</label><input id="prodCategory" type="text" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="unit">单位</label><input id="prodUnit" type="text" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
       </div>
-
-      <!-- 子商品 / 规格管理区 -->
-      <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xs font-extrabold text-indigo-900" data-i18n="variantsTitle">子商品 / 规格（如 500ml、300ml）</div>
-            <div class="text-[10px] text-indigo-600" data-i18n="variantsHint">添加后各规格独立算库存、售价与条码；留空则按单规格处理</div>
-          </div>
-          <button type="button" onclick="addVariantRow()" class="px-2.5 py-1.5 bg-indigo-600 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span data-i18n="addVariant">加子规格</span>
-          </button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div id="prodCostGroup">
+          <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="costMMK">进价 (MMK)</label>
+          <input id="prodCost" type="number" step="0.01" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
         </div>
-        <div id="variantsEditorList" class="space-y-2"></div>
+        <div id="prodPriceGroup">
+          <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="priceMMK">售价 (MMK) *</label>
+          <input id="prodPrice" type="number" step="0.01" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
       </div>
-
-      <!-- 单规格默认字段（当没有子商品时使用） -->
-      <div id="singleSkuFields" class="space-y-2.5">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="barcode">条形码</label>
-          <div class="flex gap-2">
-            <input id="prodBarcode" type="text" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
-            <button type="button" onclick="openScanner('product')" class="px-3 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-bold" data-i18n="scan">扫码</button>
-            <button type="button" onclick="generateBarcode()" class="px-3 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold" data-i18n="random">随机</button>
-          </div>
+          <label class="block text-xs font-bold text-slate-600 mb-1 flex items-center justify-between">
+            <span data-i18n="stock">当前库存</span>
+            <span id="stockLockHint" class="hidden text-[10px] text-rose-500 font-bold" data-i18n="lockedForStaff">已锁定</span>
+          </label>
+          <input id="prodStock" type="number" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed" />
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div id="prodCostGroup">
-            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="costMMK">进价 (MMK)</label>
-            <input id="prodCost" type="number" step="0.01" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
-          </div>
-          <div id="prodPriceGroup">
-            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="priceMMK">售价 (MMK) *</label>
-            <input id="prodPrice" type="number" step="0.01" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1 flex items-center justify-between">
-              <span data-i18n="stock">当前库存</span>
-              <span id="stockLockHint" class="hidden text-[10px] text-rose-500 font-bold" data-i18n="lockedForStaff">已锁定</span>
-            </label>
-            <input id="prodStock" type="number" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="alertLine">低库存预警线</label>
-            <input id="prodAlert" type="number" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="alertLine">低库存预警线</label>
+          <input id="prodAlert" type="number" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
         </div>
       </div>
-
       <div id="staffEditNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-800" data-i18n="staffEditNotice">
         普通员工权限：不可修改库存与进价。如需调整库存，请通过「采购入库」功能或联系管理员。
       </div>
@@ -732,20 +698,6 @@
         <button type="button" id="deleteProdBtn" onclick="deleteProduct()" class="hidden px-4 py-3 bg-rose-50 text-rose-600 rounded-xl font-bold text-xs" data-i18n="delete">删除</button>
         <button type="button" onclick="saveProduct()" class="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold text-sm" data-i18n="save">保存</button>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== 弹窗：收银选择子商品 / 规格 ==================== -->
-  <div id="variantPickModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="variantPickTitle" class="text-base font-extrabold text-slate-900">选择规格</h3>
-          <p class="text-[11px] text-slate-400" data-i18n="pickVariantHint">请选择要加入购物车的子商品</p>
-        </div>
-        <button type="button" onclick="closeModal('variantPickModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div id="variantPickList" class="space-y-2 max-h-72 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -786,21 +738,21 @@
   <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
     <div class="bg-slate-900 text-white w-full max-w-[380px] rounded-3xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 flex items-center justify-between border-b border-white/10">
-        <span class="text-sm font-bold" data-i18n="scannerTitle">条码扫描器（摄像头 / 扫码枪）</span>
+        <span class="text-sm font-bold" data-i18n="scannerTitle">条码扫描器</span>
         <button type="button" onclick="closeScanner()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="relative h-48 bg-black flex items-center justify-center overflow-hidden">
         <video id="scannerVideo" class="w-full h-full object-cover hidden" playsinline></video>
         <div id="scannerPlaceholder" class="text-center px-4">
           <i data-lucide="camera" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
-          <p class="text-[11px] text-slate-400" data-i18n="scannerHint">对准条码自动识别，或使用蓝牙扫码枪/手动输入</p>
+          <p class="text-[11px] text-slate-400" data-i18n="scannerHint">输入条码或点击下方模拟扫码</p>
         </div>
         <div class="scan-laser"></div>
         <div class="absolute inset-x-10 inset-y-6 border-2 border-emerald-400/70 rounded-xl pointer-events-none"></div>
       </div>
       <div class="p-4 space-y-3">
         <div class="flex gap-2">
-          <input id="manualBarcodeInput" type="text" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleScannedCode(this.value); }" class="flex-1 px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white" />
+          <input id="manualBarcodeInput" type="text" class="flex-1 px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white" />
           <button type="button" onclick="handleScannedCode(document.getElementById('manualBarcodeInput').value)" class="px-4 bg-emerald-500 text-white rounded-xl text-xs font-bold" data-i18n="confirm">确认</button>
         </div>
         <div>
@@ -906,10 +858,10 @@
         lowStockAlerts: '低库存预警', quickScanSale: '收银开单', posDesc: '选图 / 扫码',
         quickScanPurchase: '采购入库', purchaseDesc: '增加库存', addProduct: '新增商品', addProdDesc: '传图 / 建档',
         reportDesc: '毛利分析', currencyBreakdown: '今日各币种实收', lowStockTitle: '低库存预警', viewAll: '查看全部',
-        allStockOk: '所有商品库存充足', searchProductPlaceholder: '搜索商品名称、子规格或条码...',
+        allStockOk: '所有商品库存充足', searchProductPlaceholder: '搜索商品名称或条码...',
         scan: '扫码', cartTitle: '当前购物车', clearCart: '清空', currency: '币种',
         totalDue: '应收总计', goCheckout: '去结账 / 选择支付方式', cartEmpty: '点击左侧商品图片加入购物车',
-        purchaseTitle: '采购入库登记', selectProduct: '选择商品 / 子规格', quantity: '入库数量 *',
+        purchaseTitle: '采购入库登记', selectProduct: '选择商品', quantity: '入库数量 *',
         unitCost: '采购单价', paymentMethod: '付款方式', supplier: '供应商 / 备注（选填）',
         purchaseTotal: '应付总额', confirmPurchase: '确认入库并增加库存', recentPurchases: '最近入库记录',
         staffPurchaseHint: '员工模式下仅需选择商品与数量即可完成入库，进价由管理员统一管理。',
@@ -922,12 +874,12 @@
         qrConfigTitle: '收款二维码管理', passwordConfigTitle: '登录密码修改', savePasswords: '保存密码',
         backupTitle: '数据备份与恢复', exportJson: '导出 JSON', importJson: '导入恢复', resetDemo: '重置示例数据',
         uploaded: '已上传', notUploaded: '未上传', upload: '上传', replace: '更换',
-        productImage: '商品图片', uploadPhoto: '上传图片', prodName: '商品名称（母商品） *', barcode: '条形码', random: '随机',
+        productImage: '商品图片', uploadPhoto: '上传图片', prodName: '商品名称 *', barcode: '条形码', random: '随机',
         category: '分类', unit: '单位', costMMK: '进价 (MMK)', priceMMK: '售价 (MMK) *',
         alertLine: '低库存预警线', lockedForStaff: '已锁定',
         staffEditNotice: '普通员工权限：不可修改库存与进价。如需调整库存，请通过「采购入库」功能或联系管理员。',
         delete: '删除', checkoutTitle: '收银结账', qrSupported: '支持展示收款码', showQr: '展示收款码',
-        confirmCheckout: '确认收款并出库', scannerTitle: '条码扫描器（摄像头 / 扫码枪）', scannerHint: '对准条码自动识别，或使用蓝牙扫码枪/手动输入',
+        confirmCheckout: '确认收款并出库', scannerTitle: '条码扫描器', scannerHint: '输入条码或点击下方模拟扫码',
         confirm: '确认', mockScanLabel: '快速模拟扫码：', qrMissingHint: '暂未上传该方式收款码，请前往设置上传',
         close: '关闭', cancel: '取消', resetConfirmTitle: '确认重置数据？', resetConfirmDesc: '将恢复为初始示例商品、图片与流水记录。',
         typeAll: '全部类型', typeSale: '销售出库', typePurchase: '采购入库', currAll: '全部币种', payAll: '全部支付',
@@ -946,12 +898,7 @@
         cloudPullOk: '已从云端拉取最新数据', cloudNoRemote: '云端暂无该店铺数据，可点击上传',
         confirmCheckoutPrint: '确认收款并打印小票', printReceipt: '打印小票',
         conflictTitle: '检测到云端已有更新',
-        conflictPull: '先拉取远端最新', conflictOverwrite: '强制覆盖云端',
-        todaySoldItems: '今日卖出商品明细', soldQtyUnit: '件',
-        variantsTitle: '子商品 / 规格（如 500ml、300ml）',
-        variantsHint: '添加后各规格独立算库存、售价与条码；留空则按单规格处理',
-        addVariant: '加子规格', pickVariantHint: '请选择要加入购物车的子商品',
-        subSkuCount: '个子规格'
+        conflictPull: '先拉取远端最新', conflictOverwrite: '强制覆盖云端'
       },
       my: {
         selectRole: 'အကောင့်အမျိုးအစား ရွေးပါ', roleAdmin: 'မန်နေဂျာ', roleAdminDesc: 'အပြည့်အဝ လုပ်ပိုင်ခွင့် / အမြတ်စာရင်း',
@@ -968,10 +915,10 @@
         lowStockAlerts: 'လက်ကျန်နည်း', quickScanSale: 'အရောင်းဖွင့်', posDesc: 'ပုံရွေး / စကင်',
         quickScanPurchase: 'အဝယ်သွင်း', purchaseDesc: 'လက်ကျန်ပေါင်း', addProduct: 'ပစ္စည်းအသစ်', addProdDesc: 'ပုံတင် / ထည့်',
         reportDesc: 'အမြတ်စစ်', currencyBreakdown: 'ငွေကြေးအလိုက် ယနေ့ရောင်းရငွေ', lowStockTitle: 'လက်ကျန်နည်း သတိပေးချက်', viewAll: 'အားလုံးကြည့်',
-        allStockOk: 'ပစ္စည်းအားလုံး လက်ကျန်လုံလောက်သည်', searchProductPlaceholder: 'ပစ္စည်းအမည်၊ အမျိုးအစား သို့မဟုတ် ဘားကုဒ် ရှာပါ...',
+        allStockOk: 'ပစ္စည်းအားလုံး လက်ကျန်လုံလောက်သည်', searchProductPlaceholder: 'ပစ္စည်းအမည် သို့မဟုတ် ဘားကုဒ် ရှာပါ...',
         scan: 'စကင်ဖတ်', cartTitle: 'ဈေးခြင်းတောင်း', clearCart: 'ရှင်းမည်', currency: 'ငွေကြေး',
         totalDue: 'ကျသင့်ငွေ', goCheckout: 'ငွေရှင်းမည်', cartEmpty: 'ဘယ်ဘက်ရှိ ပစ္စည်းပုံကို နှိပ်ပြီးထည့်ပါ',
-        purchaseTitle: 'ကုန်ပစ္စည်း အဝယ်စာရင်းသွင်း', selectProduct: 'ပစ္စည်း / အမျိုးအစားခွဲ ရွေးပါ', quantity: 'အရေအတွက် *',
+        purchaseTitle: 'ကုန်ပစ္စည်း အဝယ်စာရင်းသွင်း', selectProduct: 'ပစ္စည်းရွေးပါ', quantity: 'အရေအတွက် *',
         unitCost: 'ဝယ်ဈေး', paymentMethod: 'ငွေပေးချေမှု', supplier: 'ကုန်ပစ္စည်းပေးသူ / မှတ်ချက်',
         purchaseTotal: 'စုစုပေါင်းကျသင့်ငွေ', confirmPurchase: 'စာရင်းသွင်းပြီး လက်ကျန်ပေါင်းမည်', recentPurchases: 'မကြာသေးမီက အဝယ်စာရင်း',
         staffPurchaseHint: 'ဝန်ထမ်းမုဒ်တွင် ပစ္စည်းနှင့် အရေအတွက်သာ ရွေးပြီး လက်ကျန်သွင်းနိုင်သည်။',
@@ -989,7 +936,7 @@
         alertLine: 'လက်ကျန်သတိပေးနှုန်း', lockedForStaff: 'ပြင်၍မရ',
         staffEditNotice: 'ဝန်ထမ်းခွင့်ပြုချက်: လက်ကျန်နှင့် ဝယ်ဈေးကို ပြင်ဆင်၍မရပါ။',
         delete: 'ဖျက်မည်', checkoutTitle: 'ငွေရှင်းကောင်တာ', qrSupported: 'QR ကုဒ်ပြနိုင်သည်', showQr: 'QR ကုဒ်ပြပါ',
-        confirmCheckout: 'ငွေလက်ခံပြီး ထုတ်ပေးမည်', scannerTitle: 'ဘားကုဒ် စကင်နာ', scannerHint: 'ကင်မရာဖြင့် ဖတ်ပါ သို့မဟုတ် Scanner ဖြင့် ဖတ်ပါ',
+        confirmCheckout: 'ငွေလက်ခံပြီး ထုတ်ပေးမည်', scannerTitle: 'ဘားကုဒ် စကင်နာ', scannerHint: 'ဘားကုဒ်ရိုက်ထည့်ပါ သို့မဟုတ် အောက်ပါတို့ကိုနှိပ်ပါ',
         confirm: 'အတည်ပြု', mockScanLabel: 'နမူနာ ဘားကုဒ်:', qrMissingHint: 'QR ကုဒ် မတင်ရသေးပါ',
         close: 'ပိတ်မည်', cancel: 'ပယ်ဖျက်', resetConfirmTitle: 'ဒေတာပြန်စမလား?', resetConfirmDesc: 'နမူနာဒေတာများသို့ ပြန်လည်ရောက်ရှိသွားမည်။',
         typeAll: 'အားလုံး', typeSale: 'အရောင်း', typePurchase: 'အဝယ်', currAll: 'ငွေကြေးအားလုံး', payAll: 'ပေးချေမှုအားလုံး',
@@ -1008,18 +955,14 @@
         cloudPullOk: 'Cloud မှ နောက်ဆုံးဒေတာ ရယူပြီးပါပြီ', cloudNoRemote: 'Cloud တွင် ဒေတာမရှိသေးပါ',
         confirmCheckoutPrint: 'ငွေလက်ခံပြီး ဘောင်ချာပရင့်', printReceipt: 'ဘောင်ချာပရင့်',
         conflictTitle: 'Cloud တွင် ဒေတာအသစ်ရှိနေသည်',
-        conflictPull: 'Cloud မှ အရင်ဆွဲယူမည်', conflictOverwrite: 'အတင်းထပ်ရေးမည်',
-        todaySoldItems: 'ယနေ့ ရောင်းချခဲ့သော ပစ္စည်းစာရင်း', soldQtyUnit: 'ခု',
-        variantsTitle: 'ပစ္စည်းခွဲ / အရွယ်အစား (500ml, 300ml)',
-        variantsHint: 'တစ်ခုချင်းစီ လက်ကျန်၊ ဈေးနှုန်းနှင့် ဘားကုဒ် သီးခြားသတ်မှတ်နိုင်သည်',
-        addVariant: 'အမျိုးအစားခွဲ ထည့်', pickVariantHint: 'ဈေးခြင်းထဲထည့်မည့် အမျိုးအစားခွဲကို ရွေးပါ',
-        subSkuCount: 'မျိုးခွဲ'
+        conflictPull: 'Cloud မှ အရင်ဆွဲယူမည်', conflictOverwrite: 'အတင်းထပ်ရေးမည်'
       }
     };
 
     const STORAGE_KEY = 'smartpos_clean_v4';
     const CLOUD_CFG_KEY = 'smartpos_cloud_cfg_v1';
     const CURRENCIES = ['MMK', 'CNY', 'USD', 'THB'];
+    const SYMBOLS = { MMK: 'Ks', CNY: '¥', USD: '$', THB: '฿' };
     const PAYMENTS = [
       { id: 'cash', icon: 'banknote', qr: false },
       { id: 'bank', icon: 'landmark', qr: true },
@@ -1041,19 +984,12 @@
         qrCodes: {}
       },
       products: [
-        {
-          id: 'p1', name: '矿泉水', barcode: '', category: '饮品', unit: '瓶',
-          cost: 400, price: 700, stock: 0, alert: 8, image: PRESET_IMAGES.water,
-          variants: [
-            { id: 'v_p1_500', name: '500ml', barcode: '690123456789', cost: 400, price: 700, stock: 32, alert: 10 },
-            { id: 'v_p1_300', name: '300ml', barcode: '690123456790', cost: 300, price: 500, stock: 5, alert: 8 }
-          ]
-        },
-        { id: 'p2', name: '可口可乐 330ml', barcode: '885022800012', category: '饮品', unit: '罐', cost: 1100, price: 1600, stock: 24, alert: 8, image: PRESET_IMAGES.cola, variants: [] },
-        { id: 'p3', name: '红烧牛肉方便面', barcode: '692011223344', category: '食品', unit: '桶', cost: 1500, price: 2200, stock: 18, alert: 6, image: PRESET_IMAGES.noodle, variants: [] },
-        { id: 'p4', name: '原味薯片 75g', barcode: '885012300101', category: '零食', unit: '包', cost: 1800, price: 2800, stock: 4, alert: 6, image: PRESET_IMAGES.chips, variants: [] },
-        { id: 'p5', name: '清扬洗发水 400ml', barcode: '697000112233', category: '日用', unit: '瓶', cost: 7500, price: 10500, stock: 12, alert: 4, image: PRESET_IMAGES.shampoo, variants: [] },
-        { id: 'p6', name: '精装笔记本 A5', barcode: '693344556677', category: '文具', unit: '本', cost: 2000, price: 3200, stock: 3, alert: 5, image: PRESET_IMAGES.notebook, variants: [] }
+        { id: 'p1', name: '矿泉水 550ml', barcode: '690123456789', category: '饮品', unit: '瓶', cost: 400, price: 700, stock: 32, alert: 10, image: PRESET_IMAGES.water },
+        { id: 'p2', name: '可口可乐 330ml', barcode: '885022800012', category: '饮品', unit: '罐', cost: 1100, price: 1600, stock: 24, alert: 8, image: PRESET_IMAGES.cola },
+        { id: 'p3', name: '红烧牛肉方便面', barcode: '692011223344', category: '食品', unit: '桶', cost: 1500, price: 2200, stock: 18, alert: 6, image: PRESET_IMAGES.noodle },
+        { id: 'p4', name: '原味薯片 75g', barcode: '885012300101', category: '零食', unit: '包', cost: 1800, price: 2800, stock: 4, alert: 6, image: PRESET_IMAGES.chips },
+        { id: 'p5', name: '清扬洗发水 400ml', barcode: '697000112233', category: '日用', unit: '瓶', cost: 7500, price: 10500, stock: 12, alert: 4, image: PRESET_IMAGES.shampoo },
+        { id: 'p6', name: '精装笔记本 A5', barcode: '693344556677', category: '文具', unit: '本', cost: 2000, price: 3200, stock: 3, alert: 5, image: PRESET_IMAGES.notebook }
       ],
       records: [
         {
@@ -1061,9 +997,15 @@
           currency: 'MMK', totalAmount: 3900, amountInMMK: 3900, costInMMK: 2600, profitInMMK: 1300,
           paymentMethod: 'kpay', operator: 'admin',
           items: [
-            { productId: 'p1', variantId: 'v_p1_500', variantName: '500ml', name: '矿泉水 · 500ml', qty: 1, unitPriceMMK: 700, unitCostMMK: 400, image: PRESET_IMAGES.water },
-            { productId: 'p2', variantId: '', variantName: '', name: '可口可乐 330ml', qty: 2, unitPriceMMK: 1600, unitCostMMK: 1100, image: PRESET_IMAGES.cola }
+            { productId: 'p1', name: '矿泉水 550ml', qty: 1, unitPriceMMK: 700, unitCostMMK: 400, image: PRESET_IMAGES.water },
+            { productId: 'p2', name: '可口可乐 330ml', qty: 2, unitPriceMMK: 1600, unitCostMMK: 1100, image: PRESET_IMAGES.cola }
           ]
+        },
+        {
+          id: 'r2', type: 'SALE', time: new Date(Date.now() - 86400000).toISOString(),
+          currency: 'CNY', totalAmount: 18.1, amountInMMK: 10500, costInMMK: 7500, profitInMMK: 3000,
+          paymentMethod: 'alipay', operator: 'staff',
+          items: [{ productId: 'p5', name: '清扬洗发水 400ml', qty: 1, unitPriceMMK: 10500, unitCostMMK: 7500, image: PRESET_IMAGES.shampoo }]
         }
       ]
     };
@@ -1080,18 +1022,10 @@
     let scannerContext = 'pos';
     let videoStream = null;
     let editingImageData = PRESET_IMAGES.default;
-    let editingVariants = [];
     let profitChartInstance = null;
     let paymentChartInstance = null;
 
-    // 扫码器状态
-    let scannerRafId = null;
-    let zxingReader = null;
-    let scannerBusy = false;
-    let hidScanBuffer = '';
-    let hidScanLastTime = 0;
-
-    // Firebase 云端实时同步变量
+    // ==================== Firebase 云端实时同步变量 ====================
     let cloudApp = null;
     let cloudDb = null;
     let cloudUnsub = null;
@@ -1101,91 +1035,6 @@
     let cloudConfigState = loadCloudConfig();
     let lastCloudUpdatedAt = '';
     let pendingConflictDocRef = null;
-
-    // ==================== 子商品/SKU 辅助函数 ====================
-    function normalizeProduct(p) {
-      const variants = Array.isArray(p.variants) ? p.variants.map(v => ({
-        id: v.id || ('v_' + Math.random().toString(36).slice(2, 8)),
-        name: v.name || '',
-        barcode: v.barcode || '',
-        cost: Number(v.cost || 0),
-        price: Number(v.price || 0),
-        stock: Number(v.stock || 0),
-        alert: Number(v.alert ?? p.alert ?? 5)
-      })) : [];
-      return { ...p, variants };
-    }
-
-    function hasVariants(p) {
-      return Array.isArray(p.variants) && p.variants.length > 0;
-    }
-
-    function getTotalStock(p) {
-      if (hasVariants(p)) return p.variants.reduce((s, v) => s + Number(v.stock || 0), 0);
-      return Number(p.stock || 0);
-    }
-
-    function getPriceRangeText(p, base) {
-      if (!hasVariants(p)) return fmtMoney(mmkToCurr(p.price, base), base);
-      const prices = p.variants.map(v => mmkToCurr(v.price, base));
-      const minP = Math.min(...prices), maxP = Math.max(...prices);
-      return minP === maxP ? fmtMoney(minP, base) : `${minP}~${maxP} ${base}`;
-    }
-
-    function getSkuTarget(productId, variantId) {
-      const p = state.products.find(x => x.id === productId);
-      if (!p) return null;
-      if (variantId && hasVariants(p)) {
-        const v = p.variants.find(x => x.id === variantId);
-        if (!v) return null;
-        return {
-          product: p,
-          variant: v,
-          key: `${p.id}::${v.id}`,
-          displayName: `${p.name} · ${v.name}`,
-          cost: v.cost,
-          price: v.price,
-          stock: v.stock,
-          alert: v.alert ?? p.alert ?? 5
-        };
-      }
-      return {
-        product: p,
-        variant: null,
-        key: `${p.id}::`,
-        displayName: p.name,
-        cost: p.cost,
-        price: p.price,
-        stock: p.stock,
-        alert: p.alert ?? 5
-      };
-    }
-
-    function adjustSkuStock(productId, variantId, delta) {
-      const p = state.products.find(x => x.id === productId);
-      if (!p) return;
-      if (variantId && hasVariants(p)) {
-        const v = p.variants.find(x => x.id === variantId);
-        if (v) v.stock = Math.max(0, Number(v.stock || 0) + delta);
-      } else {
-        p.stock = Math.max(0, Number(p.stock || 0) + delta);
-      }
-    }
-
-    function findProductByBarcode(code) {
-      const q = String(code || '').trim();
-      if (!q) return null;
-      for (const p of state.products) {
-        if (hasVariants(p)) {
-          const v = p.variants.find(x => String(x.barcode || '').trim() === q);
-          if (v) return { product: p, variant: v };
-        }
-        if (String(p.barcode || '').trim() === q) {
-          return { product: p, variant: null };
-        }
-      }
-      return null;
-    }
 
     function showErrorModal(title, err) {
       const msg = typeof err === 'string'
@@ -1244,7 +1093,9 @@
       let txt = raw.trim();
       const match = txt.match(/\{[\s\S]*\}/);
       if (match) txt = match[0];
-      try { return JSON.parse(txt); } catch (e) {
+      try {
+        return JSON.parse(txt);
+      } catch (e) {
         try {
           const normalized = txt
             .replace(/\/\/.*$/gm, '')
@@ -1252,7 +1103,9 @@
             .replace(/'/g, '"')
             .replace(/,\s*([}\]])/g, '$1');
           return JSON.parse(normalized);
-        } catch (e2) { return null; }
+        } catch (e2) {
+          return null;
+        }
       }
     }
 
@@ -1319,7 +1172,6 @@
                   const remote = JSON.parse(data.payload);
                   if (remote && remote.settings && Array.isArray(remote.products) && Array.isArray(remote.records)) {
                     const keepLang = state.lang;
-                    remote.products = remote.products.map(normalizeProduct);
                     state = remote;
                     state.lang = keepLang || remote.lang || 'zh';
                     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1332,12 +1184,14 @@
             setCloudStatus('connected', `最近同步：${new Date().toLocaleTimeString()}`);
           },
           err => {
+            console.warn('Cloud sync error:', err);
             setCloudStatus('offline', '云端连接失败，已自动保存本地');
             showErrorModal('云端监听失败', err);
           }
         );
         if (showSuccessToast) showToast(t('cloudConnectedMsg'));
       } catch (e) {
+        console.warn('Cloud init error:', e);
         setCloudStatus('offline', '配置错误，已回退本地模式');
         if (showSuccessToast) showToast(t('cloudConfigErr'));
       }
@@ -1363,6 +1217,7 @@
         if (manual) showToast(t('cloudPushOk'));
       }).catch(err => {
         cloudIgnoreNextSnapshot = false;
+        console.warn('Cloud push error:', err);
         setCloudStatus('offline', '上传失败，数据已安全保存在本机');
         showErrorModal('云端上传失败', err);
       });
@@ -1374,7 +1229,10 @@
         return;
       }
       const docRef = cloudDb.collection('smartpos_stores').doc(cloudConfigState.storeId);
-      if (!manual) { executeCloudWrite(docRef, false); return; }
+      if (!manual) {
+        executeCloudWrite(docRef, false);
+        return;
+      }
       docRef.get().then(snap => {
         const remoteUpdatedAt = snap.exists ? (snap.data()?.updatedAt || '') : '';
         if (remoteUpdatedAt && lastCloudUpdatedAt && remoteUpdatedAt > lastCloudUpdatedAt) {
@@ -1385,27 +1243,41 @@
           return;
         }
         executeCloudWrite(docRef, true);
-      }).catch(err => showErrorModal('冲突检测失败', err));
+      }).catch(err => {
+        showErrorModal('冲突检测失败', err);
+      });
     }
 
-    function resolveConflictPull() { closeModal('conflictModal'); pendingConflictDocRef = null; pullCloudToLocal(); }
+    function resolveConflictPull() {
+      closeModal('conflictModal');
+      pendingConflictDocRef = null;
+      pullCloudToLocal();
+    }
+
     function resolveConflictOverwrite() {
       const ref = pendingConflictDocRef;
-      closeModal('conflictModal'); pendingConflictDocRef = null;
+      closeModal('conflictModal');
+      pendingConflictDocRef = null;
       if (ref) executeCloudWrite(ref, true);
     }
 
     function pullCloudToLocal() {
-      if (!cloudDb || !cloudConfigState.enabled || !cloudConfigState.storeId) { showToast(t('cloudConfigErr')); return; }
+      if (!cloudDb || !cloudConfigState.enabled || !cloudConfigState.storeId) {
+        showToast(t('cloudConfigErr'));
+        return;
+      }
       setCloudStatus('syncing');
       const docRef = cloudDb.collection('smartpos_stores').doc(cloudConfigState.storeId);
       docRef.get().then(snap => {
-        if (!snap.exists || !snap.data()?.payload) { setCloudStatus('connected', t('cloudNoRemote')); showToast(t('cloudNoRemote')); return; }
+        if (!snap.exists || !snap.data()?.payload) {
+          setCloudStatus('connected', t('cloudNoRemote'));
+          showToast(t('cloudNoRemote'));
+          return;
+        }
         const data = snap.data();
         const remote = JSON.parse(data.payload);
         if (remote && remote.settings && Array.isArray(remote.products) && Array.isArray(remote.records)) {
           const keepLang = state.lang;
-          remote.products = remote.products.map(normalizeProduct);
           state = remote;
           state.lang = keepLang || remote.lang || 'zh';
           lastCloudUpdatedAt = data.updatedAt || '';
@@ -1416,13 +1288,17 @@
           showToast(t('cloudPullOk'));
         }
       }).catch(err => {
+        console.warn('Cloud pull error:', err);
         setCloudStatus('offline', '拉取失败，当前使用本地数据');
         showErrorModal('云端拉取失败', err);
       });
     }
-
     function saveState(skipCloud) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { showToast('存储空间已满，请清理部分图片'); }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('存储空间已满，请清理部分图片');
+      }
       applyStoreName();
       const sBase = document.getElementById('sidebarBaseCurrLabel');
       const hSel = document.getElementById('headerCurrencyQuickSelect');
@@ -1431,6 +1307,7 @@
       if (!skipCloud) scheduleCloudPush();
     }
 
+    // ==================== 5. 基础工具、登录与导航核心函数 ====================
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1443,7 +1320,6 @@
             if (!parsed.settings.baseCurrency) parsed.settings.baseCurrency = 'MMK';
             if (!parsed.settings.ratesToMMK) parsed.settings.ratesToMMK = { MMK: 1, CNY: 580, USD: 4200, THB: 120 };
             if (!parsed.settings.qrCodes) parsed.settings.qrCodes = {};
-            parsed.products = parsed.products.map(normalizeProduct);
             return parsed;
           }
         }
@@ -1456,20 +1332,30 @@
       return (I18N[lang] && I18N[lang][key]) || (I18N.zh && I18N.zh[key]) || key;
     }
 
-    function getPayName(id) { return t('pay_' + id); }
-    function getProdImg(p) { return (p && p.image) ? p.image : PRESET_IMAGES.default; }
+    function getPayName(id) {
+      return t('pay_' + id);
+    }
+
+    function getProdImg(p) {
+      return (p && p.image) ? p.image : PRESET_IMAGES.default;
+    }
+
     function mmkToCurr(mmk, curr) {
       const rate = (state.settings.ratesToMMK && state.settings.ratesToMMK[curr]) || 1;
       const val = Number(mmk || 0) / rate;
       return curr === 'MMK' ? Math.round(val) : Number(val.toFixed(2));
     }
+
     function currToMmk(amt, curr) {
       const rate = (state.settings.ratesToMMK && state.settings.ratesToMMK[curr]) || 1;
       return Math.round(Number(amt || 0) * rate);
     }
+
     function fmtMoney(amt, curr) {
       const num = Number(amt || 0);
-      const formatted = curr === 'MMK' ? Math.round(num).toLocaleString() : num.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      const formatted = curr === 'MMK'
+        ? Math.round(num).toLocaleString()
+        : num.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       return `${formatted} ${curr}`;
     }
 
@@ -1481,21 +1367,32 @@
       if (range === 'today') return d >= startToday;
       if (range === 'week') {
         const day = now.getDay() || 7;
-        return d >= new Date(startToday.getTime() - (day - 1) * 86400000);
+        const startWeek = new Date(startToday.getTime() - (day - 1) * 86400000);
+        return d >= startWeek;
       }
-      if (range === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      if (range === 'month') {
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      }
       return true;
     }
 
-    function safeCreateIcons() { try { if (window.lucide && lucide.createIcons) lucide.createIcons(); } catch (e) {} }
+    function safeCreateIcons() {
+      try { if (window.lucide && lucide.createIcons) lucide.createIcons(); } catch (e) {}
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
-      el.textContent = msg; el.classList.remove('hidden');
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
-    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
 
     function applyStoreName() {
       const name = (state.settings && state.settings.storeName) || 'SmartPOS 进销存';
@@ -1513,49 +1410,77 @@
     }
 
     function applyLanguage() {
-      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
-      document.querySelectorAll('.lang-toggle-label').forEach(el => { el.textContent = state.lang === 'zh' ? 'မြန်မာ' : '中文'; });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+      });
+      document.querySelectorAll('.lang-toggle-label').forEach(el => {
+        el.textContent = state.lang === 'zh' ? 'မြန်မာ' : '中文';
+      });
       const roleBadge = document.getElementById('sidebarRoleBadge');
-      if (roleBadge && currentRole) roleBadge.textContent = currentRole === 'admin' ? t('roleAdmin') : t('roleStaff');
+      if (roleBadge && currentRole) {
+        roleBadge.textContent = currentRole === 'admin' ? t('roleAdmin') : t('roleStaff');
+      }
       applyStoreName();
       setCloudStatus(cloudStatus);
     }
 
     function toggleLanguage() {
       state.lang = state.lang === 'zh' ? 'my' : 'zh';
-      saveState(true); applyLanguage();
+      saveState(true);
+      applyLanguage();
       if (currentRole) refreshCurrentTab();
       safeCreateIcons();
     }
 
     function selectLoginRole(role) {
       loginRole = role;
-      const a = document.getElementById('roleBtnAdmin'), s = document.getElementById('roleBtnStaff');
-      const active = 'p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex flex-col items-center gap-1.5 transition';
-      const idle = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 flex flex-col items-center gap-1.5 transition';
-      a.className = role === 'admin' ? active : idle;
-      s.className = role === 'staff' ? active : idle;
-      document.getElementById('loginErrorMsg')?.classList.add('hidden');
+      const btnAdmin = document.getElementById('roleBtnAdmin');
+      const btnStaff = document.getElementById('roleBtnStaff');
+      if (role === 'admin') {
+        btnAdmin.className = 'p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex flex-col items-center gap-1.5 transition';
+        btnStaff.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 flex flex-col items-center gap-1.5 transition';
+      } else {
+        btnStaff.className = 'p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex flex-col items-center gap-1.5 transition';
+        btnAdmin.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 flex flex-col items-center gap-1.5 transition';
+      }
+      const err = document.getElementById('loginErrorMsg');
+      if (err) err.classList.add('hidden');
     }
 
     function handleLogin() {
       const pwd = (document.getElementById('loginPasswordInput')?.value || '').trim();
       const err = document.getElementById('loginErrorMsg');
-      const expected = loginRole === 'admin' ? (state.settings.adminPwd || '888888') : (state.settings.staffPwd || '123456');
-      if (pwd !== expected) { if (err) { err.textContent = t('pwdError'); err.classList.remove('hidden'); } return; }
-      err?.classList.add('hidden');
+      const expected = loginRole === 'admin'
+        ? (state.settings.adminPwd || '888888')
+        : (state.settings.staffPwd || '123456');
+
+      if (pwd !== expected) {
+        if (err) { err.textContent = t('pwdError'); err.classList.remove('hidden'); }
+        return;
+      }
+      if (err) err.classList.add('hidden');
       currentRole = loginRole;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
+
       const isAdmin = currentRole === 'admin';
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
       document.querySelectorAll('.staff-only').forEach(el => el.classList.toggle('hidden', isAdmin));
+
       const todayStr = new Date().toLocaleDateString();
-      document.getElementById('headerDate').textContent = todayStr;
-      document.getElementById('dashDateBadge').textContent = todayStr;
-      document.getElementById('sidebarBaseCurrLabel').textContent = state.settings.baseCurrency;
-      document.getElementById('headerCurrencyQuickSelect').value = state.settings.baseCurrency;
+      const hDate = document.getElementById('headerDate');
+      const dBadge = document.getElementById('dashDateBadge');
+      if (hDate) hDate.textContent = todayStr;
+      if (dBadge) dBadge.textContent = todayStr;
+
+      const sBase = document.getElementById('sidebarBaseCurrLabel');
+      const hSel = document.getElementById('headerCurrencyQuickSelect');
+      if (sBase) sBase.textContent = state.settings.baseCurrency;
+      if (hSel) hSel.value = state.settings.baseCurrency;
+
       applyLanguage();
       switchTab('dashboard');
       safeCreateIcons();
@@ -1568,26 +1493,47 @@
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
-    function quickSwitchBaseCurrency(curr) { state.settings.baseCurrency = curr; saveState(); refreshCurrentTab(); }
+    function quickSwitchBaseCurrency(curr) {
+      state.settings.baseCurrency = curr;
+      saveState();
+      refreshCurrentTab();
+    }
 
     function switchTab(tab) {
-      if (currentRole !== 'admin' && (tab === 'reports' || tab === 'settings')) tab = 'dashboard';
+      if (currentRole !== 'admin' && (tab === 'reports' || tab === 'settings')) {
+        tab = 'dashboard';
+      }
       currentTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + tab)?.classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('sidebar-item-active', b.getAttribute('data-tab') === tab));
-      applyStoreName(); refreshCurrentTab(); safeCreateIcons();
+      const panel = document.getElementById('tab-' + tab);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('sidebar-item-active', b.getAttribute('data-tab') === tab);
+      });
+      applyStoreName();
+      refreshCurrentTab();
+      safeCreateIcons();
     }
 
     function switchSubTab(sub) {
       ['records', 'rates', 'qr'].forEach(k => {
-        document.getElementById('subPanel-' + k)?.classList.toggle('hidden', k !== sub);
+        const panel = document.getElementById('subPanel-' + k);
         const btn = document.getElementById('subBtn-' + k);
-        if (btn) btn.className = k === sub ? 'flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm' : 'flex-1 py-2 rounded-lg text-slate-600';
+        if (panel) panel.classList.toggle('hidden', k !== sub);
+        if (btn) {
+          btn.className = k === sub
+            ? 'flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm'
+            : 'flex-1 py-2 rounded-lg text-slate-600';
+        }
       });
       if (sub === 'records') renderRecords();
       if (sub === 'rates') renderRateSettings();
-      if (sub === 'qr') { renderQrSettings(); renderPasswordSettings(); renderCloudSettingsUI(); }
+      if (sub === 'qr') {
+        renderQrSettings();
+        renderPasswordSettings();
+        renderCloudSettingsUI();
+      }
       safeCreateIcons();
     }
 
@@ -1598,7 +1544,13 @@
       else if (currentTab === 'returns') renderReturnForm();
       else if (currentTab === 'products') renderProductsList();
       else if (currentTab === 'reports') renderReports();
-      else if (currentTab === 'settings') { renderRecords(); renderRateSettings(); renderQrSettings(); renderPasswordSettings(); renderCloudSettingsUI(); }
+      else if (currentTab === 'settings') {
+        renderRecords();
+        renderRateSettings();
+        renderQrSettings();
+        renderPasswordSettings();
+        renderCloudSettingsUI();
+      }
     }
 
     function renderDashboard() {
@@ -1607,24 +1559,12 @@
       const todayReturns = state.records.filter(r => r.type === 'RETURN' && isInRange(r.time, 'today'));
       const sumSalesMMK = todaySales.reduce((s, r) => s + (r.amountInMMK || 0), 0) - todayReturns.reduce((s, r) => s + (r.amountInMMK || 0), 0);
       const sumProfitMMK = todaySales.reduce((s, r) => s + (r.profitInMMK || 0), 0) - todayReturns.reduce((s, r) => s + (r.profitInMMK || 0), 0);
-
-      const lowRows = [];
-      state.products.forEach(p => {
-        if (hasVariants(p)) {
-          p.variants.forEach(v => {
-            if (Number(v.stock || 0) <= Number(v.alert ?? p.alert ?? 5)) {
-              lowRows.push({ name: `${p.name} · ${v.name}`, stock: v.stock, image: getProdImg(p) });
-            }
-          });
-        } else if (Number(p.stock || 0) <= Number(p.alert ?? 5)) {
-          lowRows.push({ name: p.name, stock: p.stock, image: getProdImg(p) });
-        }
-      });
+      const lowStock = state.products.filter(p => p.stock <= p.alert);
 
       document.getElementById('dashTodaySales').textContent = fmtMoney(mmkToCurr(sumSalesMMK, base), base);
       document.getElementById('dashTodayProfit').textContent = fmtMoney(mmkToCurr(sumProfitMMK, base), base);
       document.getElementById('dashTodayOrders').textContent = todaySales.length;
-      document.getElementById('dashLowStockCount').textContent = lowRows.length;
+      document.getElementById('dashLowStockCount').textContent = lowStock.length;
 
       const byCurr = { MMK: 0, CNY: 0, USD: 0, THB: 0 };
       todaySales.forEach(r => byCurr[r.currency] = (byCurr[r.currency] || 0) + Number(r.totalAmount));
@@ -1636,49 +1576,15 @@
         </div>
       `).join('');
 
-      document.getElementById('dashLowStockList').innerHTML = lowRows.length ? lowRows.map(p => `
+      document.getElementById('dashLowStockList').innerHTML = lowStock.length ? lowStock.map(p => `
         <div class="flex items-center justify-between bg-rose-50 border border-rose-100 rounded-xl px-2.5 py-2 gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <img src="${p.image}" class="w-8 h-8 rounded-lg object-cover shrink-0 bg-white" />
+            <img src="${getProdImg(p)}" class="w-8 h-8 rounded-lg object-cover shrink-0 bg-white" />
             <div class="text-xs font-bold text-rose-800 truncate">${p.name}</div>
           </div>
           <span class="px-2 py-0.5 bg-rose-600 text-white rounded-lg text-[10px] font-bold shrink-0">${t('stock')} ${p.stock}</span>
         </div>
       `).join('') : `<div class="text-xs text-emerald-600 text-center py-3">${t('allStockOk')}</div>`;
-
-      // 今日卖出商品明细
-      const soldMap = new Map();
-      todaySales.forEach(r => (r.items || []).forEach(it => {
-        const key = `${it.productId || ''}::${it.variantId || it.name}`;
-        const cur = soldMap.get(key) || { name: it.name, image: it.image || PRESET_IMAGES.default, qty: 0, amountMMK: 0 };
-        cur.qty += Number(it.qty || 0);
-        cur.amountMMK += Number(it.unitPriceMMK || 0) * Number(it.qty || 0);
-        soldMap.set(key, cur);
-      }));
-      todayReturns.filter(r => r.returnType === 'normal').forEach(r => (r.items || []).forEach(it => {
-        const key = `${it.productId || ''}::${it.variantId || it.name}`;
-        if (!soldMap.has(key)) return;
-        const cur = soldMap.get(key);
-        cur.qty = Math.max(0, cur.qty - Number(it.qty || 0));
-        cur.amountMMK = Math.max(0, cur.amountMMK - Number(it.unitPriceMMK || 0) * Number(it.qty || 0));
-      }));
-      const soldRows = Array.from(soldMap.values()).filter(x => x.qty > 0).sort((a, b) => b.qty - a.qty);
-      document.getElementById('dashTodaySoldSkuCount').textContent = `${soldRows.length} SKU`;
-      document.getElementById('dashTodaySoldList').innerHTML = soldRows.length ? soldRows.map(x => `
-        <div class="flex items-center justify-between py-2 gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${x.image}" class="w-9 h-9 rounded-lg object-cover shrink-0 bg-slate-50 border border-slate-100" />
-            <div class="min-w-0">
-              <div class="font-bold text-slate-800 truncate">${x.name}</div>
-              <div class="text-[10px] text-slate-400">${t('soldQtyUnit')} × ${x.qty}</div>
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="font-extrabold text-indigo-600">${x.qty} ${t('soldQtyUnit')}</div>
-            <div class="text-[10px] text-slate-500">${fmtMoney(mmkToCurr(x.amountMMK, base), base)}</div>
-          </div>
-        </div>
-      `).join('') : `<div class="text-center text-xs text-slate-400 py-4">${t('noData')}</div>`;
     }
 
     // ==================== 6. 收银台 POS ====================
@@ -1694,71 +1600,33 @@
       `).join('');
 
       const list = state.products.filter(p => {
-        const varMatch = hasVariants(p) && p.variants.some(v => (v.name || '').toLowerCase().includes(q) || (v.barcode || '').toLowerCase().includes(q));
-        const matchQ = p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q) || varMatch;
+        const matchQ = p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q);
         const matchC = posCategory === 'ALL' || (p.category || '通用') === posCategory;
         return matchQ && matchC;
       });
 
-      document.getElementById('posProductList').innerHTML = list.map(p => {
-        const totalStock = getTotalStock(p);
-        const low = hasVariants(p) ? p.variants.some(v => v.stock <= (v.alert ?? p.alert ?? 5)) : p.stock <= p.alert;
-        return `
-          <div onclick="onPosProductClick('${p.id}')" class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 hover:border-indigo-300 cursor-pointer flex flex-col justify-between transition">
-            <div class="relative w-full aspect-square rounded-xl product-thumb overflow-hidden mb-2 flex items-center justify-center">
-              <img src="${getProdImg(p)}" class="w-full h-full object-cover" alt="${p.name}" />
-              <span class="absolute top-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded-md font-bold shadow-sm ${low ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-700'}">${totalStock}</span>
-              ${hasVariants(p) ? `<span class="absolute bottom-1.5 left-1.5 text-[9px] px-1.5 py-0.5 rounded-md font-bold bg-indigo-600/90 text-white">${p.variants.length} ${t('subSkuCount')}</span>` : ''}
-            </div>
-            <div>
-              <div class="text-xs font-bold text-slate-800 line-clamp-2 leading-tight min-h-[30px]">${p.name}</div>
-              <div class="text-xs font-extrabold text-indigo-600 mt-1">${getPriceRangeText(p, base)}</div>
-            </div>
+      document.getElementById('posProductList').innerHTML = list.map(p => `
+        <div onclick="addToCart('${p.id}')" class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 hover:border-indigo-300 cursor-pointer flex flex-col justify-between transition">
+          <div class="relative w-full aspect-square rounded-xl product-thumb overflow-hidden mb-2 flex items-center justify-center">
+            <img src="${getProdImg(p)}" class="w-full h-full object-cover" alt="${p.name}" />
+            <span class="absolute top-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded-md font-bold shadow-sm ${p.stock <= p.alert ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-700'}">${p.stock}</span>
           </div>
-        `;
-      }).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-10">${t('noData')}</div>`;
+          <div>
+            <div class="text-xs font-bold text-slate-800 line-clamp-2 leading-tight min-h-[30px]">${p.name}</div>
+            <div class="text-xs font-extrabold text-indigo-600 mt-1">${fmtMoney(mmkToCurr(p.price, base), base).replace(' ' + base, '')} <span class="text-[10px] font-semibold text-slate-400">${base}</span></div>
+          </div>
+        </div>
+      `).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-10">${t('noData')}</div>`;
     }
 
-    function onPosProductClick(pid) {
+    function addToCart(pid) {
       const p = state.products.find(x => x.id === pid);
       if (!p) return;
-      if (hasVariants(p)) openVariantPickModal(p);
-      else addToCart(p.id, '');
-    }
-
-    function openVariantPickModal(p) {
-      const base = state.settings.baseCurrency;
-      document.getElementById('variantPickTitle').textContent = p.name;
-      document.getElementById('variantPickList').innerHTML = p.variants.map(v => `
-        <button type="button" onclick="addToCart('${p.id}','${v.id}'); closeModal('variantPickModal');" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 text-left transition">
-          <div>
-            <div class="text-sm font-bold text-slate-800">${v.name || '-'}</div>
-            <div class="text-[10px] text-slate-400">${v.barcode || ''} · ${t('stock')}: ${v.stock}</div>
-          </div>
-          <div class="text-sm font-extrabold text-indigo-600">${fmtMoney(mmkToCurr(v.price, base), base)}</div>
-        </button>
-      `).join('');
-      document.getElementById('variantPickModal').classList.remove('hidden');
-      safeCreateIcons();
-    }
-
-    function addToCart(pid, variantId) {
-      const sku = getSkuTarget(pid, variantId || '');
-      if (!sku) return;
-      const ex = cart.find(c => c.productId === pid && (c.variantId || '') === (variantId || ''));
+      const ex = cart.find(c => c.productId === pid);
       if (ex) ex.qty += 1;
-      else cart.push({
-        productId: sku.product.id,
-        variantId: sku.variant ? sku.variant.id : '',
-        variantName: sku.variant ? sku.variant.name : '',
-        name: sku.displayName,
-        qty: 1,
-        unitPriceMMK: sku.price,
-        unitCostMMK: sku.cost,
-        image: getProdImg(sku.product)
-      });
+      else cart.push({ productId: p.id, name: p.name, qty: 1, unitPriceMMK: p.price, unitCostMMK: p.cost, image: getProdImg(p) });
       renderPosCart();
-      showToast(`${t('addedToCart')}: ${sku.displayName}`);
+      showToast(`${t('addedToCart')}: ${p.name}`);
     }
 
     function clearCart() { cart = []; renderPosCart(); }
@@ -1824,13 +1692,16 @@
       document.getElementById('checkoutCurrencyBtns').innerHTML = CURRENCIES.map(c => `
         <button type="button" onclick="selectedCurrency='${c}'; renderCheckoutModal()" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${selectedCurrency === c ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">${c}</button>
       `).join('');
+
       document.getElementById('checkoutTotalDisplay').textContent = fmtMoney(mmkToCurr(totalMMK, selectedCurrency), selectedCurrency);
+
       document.getElementById('checkoutPaymentBtns').innerHTML = PAYMENTS.map(p => `
         <button type="button" onclick="selectedPayment='${p.id}'; renderCheckoutModal()" class="p-2 rounded-xl border flex flex-col items-center gap-1 ${selectedPayment === p.id ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'bg-white border-slate-200 text-slate-600'}">
           <i data-lucide="${p.icon}" class="w-4 h-4"></i>
           <span class="text-[9px] font-bold">${getPayName(p.id)}</span>
         </button>
       `).join('');
+
       const payObj = PAYMENTS.find(p => p.id === selectedPayment);
       document.getElementById('checkoutQrHint').classList.toggle('hidden', !(payObj && payObj.qr));
       safeCreateIcons();
@@ -1841,7 +1712,8 @@
       document.getElementById('qrModalTitle').textContent = `${getPayName(payId)} QR`;
       document.getElementById('qrModalAmount').textContent = fmtMoney(mmkToCurr(totalMMK, selectedCurrency), selectedCurrency);
       const data = state.settings.qrCodes[payId];
-      const img = document.getElementById('qrModalImg'), fb = document.getElementById('qrModalFallback');
+      const img = document.getElementById('qrModalImg');
+      const fb = document.getElementById('qrModalFallback');
       if (data) { img.src = data; img.classList.remove('hidden'); fb.classList.add('hidden'); }
       else { img.classList.add('hidden'); fb.classList.remove('hidden'); }
       document.getElementById('qrDisplayModal').classList.remove('hidden');
@@ -1861,23 +1733,37 @@
         <div style="text-align:center;font-weight:800;font-size:13px;margin-bottom:4px;">${state.settings.storeName || 'SmartPOS'}</div>
         <div style="font-size:9.5px;color:#333;">单号: ${record.id}</div>
         <div style="font-size:9.5px;color:#333;margin-bottom:4px;">时间: ${new Date(record.time).toLocaleString()}</div>
-        <div style="border-top:1px dashed #000;margin:4px 0;"></div>${itemsHtml}
         <div style="border-top:1px dashed #000;margin:4px 0;"></div>
-        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px;"><span>合计</span><span>${fmtMoney(record.totalAmount, record.currency)}</span></div>
+        ${itemsHtml}
+        <div style="border-top:1px dashed #000;margin:4px 0;"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px;">
+          <span>合计</span>
+          <span>${fmtMoney(record.totalAmount, record.currency)}</span>
+        </div>
         <div style="font-size:9.5px;margin-top:2px;">支付: ${getPayName(record.paymentMethod)}</div>
         <div style="text-align:center;font-size:9.5px;margin-top:6px;">谢谢惠顾 / Thank you</div>
       `;
-      area.classList.remove('hidden'); window.print();
+      area.classList.remove('hidden');
+      window.print();
       setTimeout(() => area.classList.add('hidden'), 600);
     }
-    function printReceiptById(id) { const rec = state.records.find(r => r.id === id); if (rec) printReceipt(rec); }
+
+    function printReceiptById(id) {
+      const rec = state.records.find(r => r.id === id);
+      if (rec) printReceipt(rec);
+    }
 
     function completeSale(shouldPrint) {
       if (!cart.length) return;
       const totalMMK = cart.reduce((s, i) => s + i.qty * i.unitPriceMMK, 0);
       const costMMK = cart.reduce((s, i) => s + i.qty * (i.unitCostMMK || 0), 0);
       const totalCurr = mmkToCurr(totalMMK, selectedCurrency);
-      cart.forEach(it => adjustSkuStock(it.productId, it.variantId || '', -it.qty));
+
+      cart.forEach(it => {
+        const p = state.products.find(x => x.id === it.productId);
+        if (p) p.stock = Math.max(0, p.stock - it.qty);
+      });
+
       const rec = {
         id: 'sale_' + Date.now(), type: 'SALE', time: new Date().toISOString(),
         currency: selectedCurrency, totalAmount: totalCurr,
@@ -1885,34 +1771,22 @@
         paymentMethod: selectedPayment, operator: currentRole, items: [...cart]
       };
       state.records.unshift(rec);
-      saveState(); cart = []; closeModal('checkoutModal');
-      renderPosCart(); renderPosProducts();
+      saveState();
+      cart = [];
+      closeModal('checkoutModal');
+      renderPosCart();
+      renderPosProducts();
       showToast(`${t('saleSuccess')}! ${fmtMoney(totalCurr, selectedCurrency)}`);
       if (shouldPrint) printReceipt(rec);
     }
 
     // ==================== 7. 采购入库 ====================
-    function buildSkuOptionsHtml() {
-      const opts = [];
-      state.products.forEach(p => {
-        if (hasVariants(p)) {
-          p.variants.forEach(v => opts.push(`<option value="${p.id}::${v.id}">${p.name} · ${v.name} (${t('stock')}:${v.stock})</option>`));
-        } else {
-          opts.push(`<option value="${p.id}::">${p.name} (${t('stock')}:${p.stock})</option>`);
-        }
-      });
-      return opts.join('');
-    }
-    function parseSkuValue(val) {
-      const [productId, variantId = ''] = String(val || '').split('::');
-      return { productId, variantId };
-    }
-
     function renderPurchaseForm() {
-      document.getElementById('purchaseProductSelect').innerHTML = buildSkuOptionsHtml();
+      document.getElementById('purchaseProductSelect').innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} (${t('stock')}:${p.stock})</option>`).join('');
       document.getElementById('purchaseCurrency').innerHTML = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('purchasePaymentMethod').innerHTML = PAYMENTS.map(p => `<option value="${p.id}">${getPayName(p.id)}</option>`).join('');
       onPurchaseProductChange();
+
       const rec = state.records.filter(r => r.type === 'PURCHASE').slice(0, 6);
       const isAdmin = currentRole === 'admin';
       document.getElementById('recentPurchaseList').innerHTML = rec.length ? rec.map(r => `
@@ -1927,16 +1801,15 @@
     }
 
     function onPurchaseProductChange() {
-      const { productId, variantId } = parseSkuValue(document.getElementById('purchaseProductSelect').value);
-      const sku = getSkuTarget(productId, variantId);
+      const p = state.products.find(x => x.id === document.getElementById('purchaseProductSelect').value);
       const curr = document.getElementById('purchaseCurrency').value || 'MMK';
-      if (sku) {
-        document.getElementById('purchaseUnitPrice').value = mmkToCurr(sku.cost, curr);
+      if (p) {
+        document.getElementById('purchaseUnitPrice').value = mmkToCurr(p.cost, curr);
         document.getElementById('purchaseSelectedPreview').innerHTML = `
-          <img src="${getProdImg(sku.product)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+          <img src="${getProdImg(p)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
           <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-800 truncate">${sku.displayName}</div>
-            <div class="text-xs text-slate-500">${t('stock')}: <b class="text-indigo-600">${sku.stock} ${sku.product.unit}</b></div>
+            <div class="text-sm font-bold text-slate-800 truncate">${p.name}</div>
+            <div class="text-xs text-slate-500">${t('stock')}: <b class="text-indigo-600">${p.stock} ${p.unit}</b></div>
           </div>
         `;
       }
@@ -1951,31 +1824,35 @@
     }
 
     function submitPurchase() {
-      const { productId, variantId } = parseSkuValue(document.getElementById('purchaseProductSelect').value);
-      const sku = getSkuTarget(productId, variantId);
+      const p = state.products.find(x => x.id === document.getElementById('purchaseProductSelect').value);
       const qty = Number(document.getElementById('purchaseQty').value) || 0;
-      if (!sku || qty <= 0) return;
+      if (!p || qty <= 0) return;
+
       const isAdmin = currentRole === 'admin';
       const unitPr = isAdmin ? (Number(document.getElementById('purchaseUnitPrice').value) || 0) : 0;
       const curr = isAdmin ? (document.getElementById('purchaseCurrency').value || 'MMK') : 'MMK';
       const pay = isAdmin ? document.getElementById('purchasePaymentMethod').value : 'cash';
       const total = qty * unitPr;
-      adjustSkuStock(productId, variantId, qty);
+
+      p.stock += qty;
       state.records.unshift({
         id: 'pur_' + Date.now(), type: 'PURCHASE', time: new Date().toISOString(),
         currency: curr, totalAmount: total, amountInMMK: currToMmk(total, curr), costInMMK: 0, profitInMMK: 0,
         paymentMethod: pay, operator: currentRole,
-        items: [{ productId, variantId, name: sku.displayName, qty, unitPriceMMK: currToMmk(unitPr, curr), image: getProdImg(sku.product) }]
+        items: [{ productId: p.id, name: p.name, qty, unitPriceMMK: currToMmk(unitPr, curr), image: getProdImg(p) }]
       });
-      saveState(); renderPurchaseForm(); showToast(`${t('purchaseSuccess')}: +${qty}`);
+      saveState();
+      renderPurchaseForm();
+      showToast(`${t('purchaseSuccess')}: +${qty}`);
     }
 
     // ==================== 8. 客户退货 ====================
     function renderReturnForm() {
-      document.getElementById('returnProductSelect').innerHTML = buildSkuOptionsHtml();
+      document.getElementById('returnProductSelect').innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} (${t('stock')}:${p.stock})</option>`).join('');
       document.getElementById('returnCurrency').innerHTML = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('returnPaymentMethod').innerHTML = PAYMENTS.map(p => `<option value="${p.id}">${getPayName(p.id)}</option>`).join('');
       onReturnProductChange();
+
       const rec = state.records.filter(r => r.type === 'RETURN').slice(0, 6);
       document.getElementById('recentReturnList').innerHTML = rec.length ? rec.map(r => `
         <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0 text-xs">
@@ -1991,16 +1868,15 @@
     }
 
     function onReturnProductChange() {
-      const { productId, variantId } = parseSkuValue(document.getElementById('returnProductSelect').value);
-      const sku = getSkuTarget(productId, variantId);
+      const p = state.products.find(x => x.id === document.getElementById('returnProductSelect').value);
       const curr = document.getElementById('returnCurrency').value || 'MMK';
-      if (sku) {
-        document.getElementById('returnUnitPrice').value = mmkToCurr(sku.price, curr);
+      if (p) {
+        document.getElementById('returnUnitPrice').value = mmkToCurr(p.price, curr);
         document.getElementById('returnSelectedPreview').innerHTML = `
-          <img src="${getProdImg(sku.product)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
+          <img src="${getProdImg(p)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
           <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-800 truncate">${sku.displayName}</div>
-            <div class="text-xs text-slate-500">${t('stock')}: <b class="text-indigo-600">${sku.stock} ${sku.product.unit}</b></div>
+            <div class="text-sm font-bold text-slate-800 truncate">${p.name}</div>
+            <div class="text-xs text-slate-500">${t('stock')}: <b class="text-indigo-600">${p.stock} ${p.unit}</b></div>
           </div>
         `;
       }
@@ -2015,10 +1891,10 @@
     }
 
     function submitReturn() {
-      const { productId, variantId } = parseSkuValue(document.getElementById('returnProductSelect').value);
-      const sku = getSkuTarget(productId, variantId);
+      const p = state.products.find(x => x.id === document.getElementById('returnProductSelect').value);
       const qty = Number(document.getElementById('returnQty').value) || 0;
-      if (!sku || qty <= 0) return;
+      if (!p || qty <= 0) return;
+
       const returnType = document.getElementById('returnTypeSelect').value;
       const curr = document.getElementById('returnCurrency').value || 'MMK';
       const pay = document.getElementById('returnPaymentMethod').value;
@@ -2026,96 +1902,45 @@
       const reason = document.getElementById('returnReason').value.trim();
       const total = qty * unitPr;
       const amountInMMK = currToMmk(total, curr);
-      const costInMMK = qty * (sku.cost || 0);
+      const costInMMK = qty * (p.cost || 0);
       const profitInMMK = returnType === 'normal' ? (amountInMMK - costInMMK) : amountInMMK;
-      if (returnType === 'normal') adjustSkuStock(productId, variantId, qty);
+
+      if (returnType === 'normal') p.stock += qty;
+
       state.records.unshift({
         id: 'ret_' + Date.now(), type: 'RETURN', returnType, time: new Date().toISOString(),
         currency: curr, totalAmount: total, amountInMMK, costInMMK, profitInMMK,
         paymentMethod: pay, operator: currentRole, reason,
-        items: [{ productId, variantId, name: sku.displayName, qty, unitPriceMMK: currToMmk(unitPr, curr), unitCostMMK: sku.cost || 0, image: getProdImg(sku.product) }]
+        items: [{ productId: p.id, name: p.name, qty, unitPriceMMK: currToMmk(unitPr, curr), unitCostMMK: p.cost || 0, image: getProdImg(p) }]
       });
-      saveState(); renderReturnForm(); showToast(`${t('returnSuccess')}: -${fmtMoney(total, curr)}`);
+      saveState();
+      renderReturnForm();
+      showToast(`${t('returnSuccess')}: -${fmtMoney(total, curr)}`);
     }
 
-    // ==================== 9. 商品管理（含子商品/规格） ====================
+    // ==================== 9. 商品管理 ====================
     function renderProductsList() {
       const q = (document.getElementById('productSearchInput').value || '').trim().toLowerCase();
       const base = state.settings.baseCurrency;
       const isAdmin = currentRole === 'admin';
-      const list = state.products.filter(p => {
-        const varMatch = hasVariants(p) && p.variants.some(v => (v.name || '').toLowerCase().includes(q) || (v.barcode || '').toLowerCase().includes(q));
-        return p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q) || varMatch;
-      });
+      const list = state.products.filter(p => p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q));
 
-      document.getElementById('productsListContainer').innerHTML = list.map(p => {
-        const totalStock = getTotalStock(p);
-        const low = hasVariants(p) ? p.variants.some(v => v.stock <= (v.alert ?? p.alert ?? 5)) : p.stock <= p.alert;
-        const subBadges = hasVariants(p)
-          ? `<div class="flex flex-wrap gap-1 mt-1.5">${p.variants.map(v => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${v.name}: ${fmtMoney(mmkToCurr(v.price, base), base)} (${v.stock})</span>`).join('')}</div>`
-          : '';
-        return `
-          <div onclick="openProductModal('${p.id}')" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 hover:border-indigo-300 flex items-start gap-3 cursor-pointer transition">
-            <div class="w-16 h-16 rounded-xl product-thumb overflow-hidden border border-slate-200 shrink-0 flex items-center justify-center">
-              <img src="${getProdImg(p)}" class="w-full h-full object-cover" alt="${p.name}" />
+      document.getElementById('productsListContainer').innerHTML = list.map(p => `
+        <div onclick="openProductModal('${p.id}')" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 hover:border-indigo-300 flex items-center gap-3 cursor-pointer transition">
+          <div class="w-16 h-16 rounded-xl product-thumb overflow-hidden border border-slate-200 shrink-0 flex items-center justify-center">
+            <img src="${getProdImg(p)}" class="w-full h-full object-cover" alt="${p.name}" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-slate-800 truncate">${p.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5 truncate">${p.category} · ${p.barcode || '-'}</div>
+            <div class="text-xs mt-1 flex flex-wrap items-center gap-x-2.5">
+              ${isAdmin ? `<span class="text-slate-500">${t('cost')}: ${mmkToCurr(p.cost, base)}</span>` : ''}
+              <span class="text-indigo-600 font-extrabold">${t('price')}: ${fmtMoney(mmkToCurr(p.price, base), base)}</span>
             </div>
-            <div class="flex-1 min-w-0">
-              <div class="text-sm font-bold text-slate-800 truncate">${p.name}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${p.category} · ${hasVariants(p) ? `${p.variants.length} ${t('subSkuCount')}` : (p.barcode || '-')}</div>
-              <div class="text-xs mt-1 flex flex-wrap items-center gap-x-2.5">
-                ${(!hasVariants(p) && isAdmin) ? `<span class="text-slate-500">${t('cost')}: ${mmkToCurr(p.cost, base)}</span>` : ''}
-                <span class="text-indigo-600 font-extrabold">${t('price')}: ${getPriceRangeText(p, base)}</span>
-              </div>
-              ${subBadges}
-            </div>
-            <span class="px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 ${low ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">${t('stock')} ${totalStock}</span>
           </div>
-        `;
-      }).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-8">${t('noData')}</div>`;
-    }
-
-    function renderVariantsEditor() {
-      const isAdmin = currentRole === 'admin';
-      const box = document.getElementById('variantsEditorList');
-      document.getElementById('singleSkuFields').classList.toggle('hidden', editingVariants.length > 0);
-      if (!editingVariants.length) {
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = editingVariants.map((v, i) => `
-        <div class="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <input type="text" placeholder="规格名 (如 500ml)" value="${v.name || ''}" oninput="editingVariants[${i}].name=this.value" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />
-            <input type="text" placeholder="条码" value="${v.barcode || ''}" oninput="editingVariants[${i}].barcode=this.value" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            ${isAdmin ? `<input type="number" placeholder="进价" value="${v.cost || 0}" oninput="editingVariants[${i}].cost=Number(this.value)||0" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />` : ''}
-            <input type="number" placeholder="售价 *" value="${v.price || 0}" oninput="editingVariants[${i}].price=Number(this.value)||0" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-indigo-600" />
-            <input type="number" placeholder="库存" value="${v.stock || 0}" ${!isAdmin ? 'disabled' : ''} oninput="editingVariants[${i}].stock=Number(this.value)||0" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold disabled:bg-slate-200" />
-          </div>
-          <div class="flex justify-end">
-            <button type="button" onclick="removeVariantRow(${i})" class="text-[11px] font-bold text-rose-600">${t('delete')}</button>
-          </div>
+          <span class="px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 ${p.stock <= p.alert ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">${t('stock')} ${p.stock}</span>
         </div>
-      `).join('');
-    }
-
-    function addVariantRow() {
-      editingVariants.push({
-        id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: '',
-        barcode: '',
-        cost: Number(document.getElementById('prodCost')?.value) || 0,
-        price: Number(document.getElementById('prodPrice')?.value) || 0,
-        stock: 0,
-        alert: Number(document.getElementById('prodAlert')?.value) || 5
-      });
-      renderVariantsEditor();
-    }
-
-    function removeVariantRow(idx) {
-      editingVariants.splice(idx, 1);
-      renderVariantsEditor();
+      `).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-8">${t('noData')}</div>`;
     }
 
     function openProductModal(id) {
@@ -2145,7 +1970,6 @@
         stockInput.value = p.stock || 0;
         document.getElementById('prodAlert').value = p.alert || 5;
         editingImageData = getProdImg(p);
-        editingVariants = JSON.parse(JSON.stringify(p.variants || []));
       } else {
         document.getElementById('prodId').value = '';
         document.getElementById('prodName').value = '';
@@ -2157,24 +1981,26 @@
         stockInput.value = isAdmin ? 10 : 0;
         document.getElementById('prodAlert').value = 5;
         editingImageData = PRESET_IMAGES.default;
-        editingVariants = [];
       }
       document.getElementById('prodImgPreview').src = editingImageData;
-      renderVariantsEditor();
       document.getElementById('productModal').classList.remove('hidden');
-      safeCreateIcons();
     }
 
-    function pickPresetImage(key) { editingImageData = PRESET_IMAGES[key] || PRESET_IMAGES.default; document.getElementById('prodImgPreview').src = editingImageData; }
+    function pickPresetImage(key) {
+      editingImageData = PRESET_IMAGES[key] || PRESET_IMAGES.default;
+      document.getElementById('prodImgPreview').src = editingImageData;
+    }
 
     function handleProductImageUpload(e) {
-      const file = e.target.files[0]; if (!file) return;
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxSize = 240; let w = img.width, h = img.height;
+          const maxSize = 240;
+          let w = img.width, h = img.height;
           if (w > h) { if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } }
           else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
           canvas.width = w; canvas.height = h;
@@ -2187,74 +2013,61 @@
       reader.readAsDataURL(file);
     }
 
-    function generateBarcode() { document.getElementById('prodBarcode').value = '885' + Math.floor(100000000 + Math.random() * 900000000); }
+    function generateBarcode() {
+      document.getElementById('prodBarcode').value = '885' + Math.floor(100000000 + Math.random() * 900000000);
+    }
 
     function saveProduct() {
       const id = document.getElementById('prodId').value;
       const isAdmin = currentRole === 'admin';
       const name = document.getElementById('prodName').value.trim();
-      const cleanVariants = editingVariants
-        .map(v => ({
-          id: v.id || ('v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-          name: String(v.name || '').trim(),
-          barcode: String(v.barcode || '').trim(),
-          cost: Number(v.cost || 0),
-          price: Number(v.price || 0),
-          stock: Number(v.stock || 0),
-          alert: Number(v.alert ?? 5)
-        }))
-        .filter(v => v.name || v.barcode || v.price > 0);
-
-      const price = cleanVariants.length ? cleanVariants[0].price : Number(document.getElementById('prodPrice').value);
-      if (!name || (!cleanVariants.length && price <= 0)) { showToast(t('prodName')); return; }
+      const price = Number(document.getElementById('prodPrice').value);
+      if (!name || price <= 0) { showToast(t('prodName')); return; }
 
       if (id) {
         const idx = state.products.findIndex(x => x.id === id);
         if (idx >= 0) {
           const old = state.products[idx];
-          const mergedVariants = cleanVariants.map(v => {
-            const oldV = (old.variants || []).find(ov => ov.id === v.id);
-            return {
-              ...v,
-              cost: isAdmin ? v.cost : (oldV ? oldV.cost : 0),
-              stock: isAdmin ? v.stock : (oldV ? oldV.stock : 0)
-            };
-          });
           state.products[idx] = {
-            ...old, name,
-            barcode: cleanVariants.length ? '' : document.getElementById('prodBarcode').value.trim(),
+            ...old,
+            name,
+            barcode: document.getElementById('prodBarcode').value.trim(),
             category: document.getElementById('prodCategory').value.trim() || '通用',
             unit: document.getElementById('prodUnit').value.trim() || '件',
             price,
             alert: Number(document.getElementById('prodAlert').value) || 5,
             image: editingImageData,
             cost: isAdmin ? (Number(document.getElementById('prodCost').value) || 0) : old.cost,
-            stock: cleanVariants.length ? mergedVariants.reduce((s, x) => s + x.stock, 0) : (isAdmin ? (Number(document.getElementById('prodStock').value) || 0) : old.stock),
-            variants: mergedVariants
+            stock: isAdmin ? (Number(document.getElementById('prodStock').value) || 0) : old.stock
           };
         }
       } else {
         state.products.unshift({
           id: 'p_' + Date.now(), name,
-          barcode: cleanVariants.length ? '' : document.getElementById('prodBarcode').value.trim(),
+          barcode: document.getElementById('prodBarcode').value.trim(),
           category: document.getElementById('prodCategory').value.trim() || '通用',
           unit: document.getElementById('prodUnit').value.trim() || '件',
           cost: isAdmin ? (Number(document.getElementById('prodCost').value) || 0) : 0,
           price,
-          stock: cleanVariants.length ? cleanVariants.reduce((s, x) => s + x.stock, 0) : (Number(document.getElementById('prodStock').value) || 0),
+          stock: Number(document.getElementById('prodStock').value) || 0,
           alert: Number(document.getElementById('prodAlert').value) || 5,
-          image: editingImageData,
-          variants: cleanVariants
+          image: editingImageData
         });
       }
-      saveState(); closeModal('productModal'); renderProductsList(); showToast(t('savedSuccess'));
+      saveState();
+      closeModal('productModal');
+      renderProductsList();
+      showToast(t('savedSuccess'));
     }
 
     function deleteProduct() {
       if (currentRole !== 'admin') return;
       const id = document.getElementById('prodId').value;
       state.products = state.products.filter(x => x.id !== id);
-      saveState(); closeModal('productModal'); renderProductsList(); showToast(t('deletedSuccess'));
+      saveState();
+      closeModal('productModal');
+      renderProductsList();
+      showToast(t('deletedSuccess'));
     }
 
     // ==================== 10. 利润报表 ====================
@@ -2271,22 +2084,29 @@
       const base = state.settings.baseCurrency;
       const sales = state.records.filter(r => r.type === 'SALE' && isInRange(r.time, reportRange));
       const returns = state.records.filter(r => r.type === 'RETURN' && isInRange(r.time, reportRange));
+
       const totalSalesMMK = sales.reduce((s, r) => s + (r.amountInMMK || 0), 0) - returns.reduce((s, r) => s + (r.amountInMMK || 0), 0);
       const totalCostMMK = sales.reduce((s, r) => s + (r.costInMMK || 0), 0) - returns.filter(r => r.returnType === 'normal').reduce((s, r) => s + (r.costInMMK || 0), 0);
       const totalProfitMMK = sales.reduce((s, r) => s + (r.profitInMMK || 0), 0) - returns.reduce((s, r) => s + (r.profitInMMK || 0), 0);
       const margin = totalSalesMMK > 0 ? ((totalProfitMMK / totalSalesMMK) * 100).toFixed(1) : '0.0';
+
       document.getElementById('repSales').textContent = fmtMoney(mmkToCurr(totalSalesMMK, base), base);
       document.getElementById('repCost').textContent = fmtMoney(mmkToCurr(totalCostMMK, base), base);
       document.getElementById('repProfit').textContent = fmtMoney(mmkToCurr(totalProfitMMK, base), base);
       document.getElementById('repMargin').textContent = `${margin}%`;
+
       if (window.Chart) {
         const ctx1 = document.getElementById('profitChart').getContext('2d');
         if (profitChartInstance) profitChartInstance.destroy();
         profitChartInstance = new Chart(ctx1, {
           type: 'bar',
-          data: { labels: [t('totalSales'), t('totalCost'), t('totalProfit')], datasets: [{ data: [mmkToCurr(totalSalesMMK, base), mmkToCurr(totalCostMMK, base), mmkToCurr(totalProfitMMK, base)], backgroundColor: ['#4f46e5', '#64748b', '#10b981'], borderRadius: 10 }] },
+          data: {
+            labels: [t('totalSales'), t('totalCost'), t('totalProfit')],
+            datasets: [{ data: [mmkToCurr(totalSalesMMK, base), mmkToCurr(totalCostMMK, base), mmkToCurr(totalProfitMMK, base)], backgroundColor: ['#4f46e5', '#64748b', '#10b981'], borderRadius: 10 }]
+          },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
+
         const byPay = {};
         sales.forEach(r => byPay[r.paymentMethod] = (byPay[r.paymentMethod] || 0) + r.amountInMMK);
         returns.forEach(r => byPay[r.paymentMethod] = Math.max(0, (byPay[r.paymentMethod] || 0) - r.amountInMMK));
@@ -2296,12 +2116,19 @@
         if (paymentChartInstance) paymentChartInstance.destroy();
         paymentChartInstance = new Chart(ctx2, {
           type: 'doughnut',
-          data: { labels: payLabels.length ? payLabels : [t('noData')], datasets: [{ data: payVals.length ? payVals : [1], backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#64748b'] }] },
+          data: {
+            labels: payLabels.length ? payLabels : [t('noData')],
+            datasets: [{ data: payVals.length ? payVals : [1], backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#64748b'] }]
+          },
           options: { responsive: true, maintainAspectRatio: false }
         });
       }
+
       const byProd = {};
-      sales.forEach(r => (r.items || []).forEach(it => { byProd[it.name] = (byProd[it.name] || 0) + (it.unitPriceMMK - (it.unitCostMMK || 0)) * it.qty; }));
+      sales.forEach(r => (r.items || []).forEach(it => {
+        const prof = (it.unitPriceMMK - (it.unitCostMMK || 0)) * it.qty;
+        byProd[it.name] = (byProd[it.name] || 0) + prof;
+      }));
       const ranked = Object.entries(byProd).sort((a, b) => b[1] - a[1]).slice(0, 5);
       document.getElementById('topProfitList').innerHTML = ranked.length ? ranked.map(([name, prof], i) => `
         <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0 text-xs">
@@ -2311,130 +2138,71 @@
       `).join('') : `<div class="text-center text-xs text-slate-400 py-3">${t('noData')}</div>`;
     }
 
-    // ==================== 11. 扫码器（摄像头 + 蓝牙扫码枪） ====================
-    function isTypingInInput(el) {
-      if (!el) return false;
-      const tag = (el.tagName || '').toUpperCase();
-      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
-    }
-
-    window.addEventListener('keydown', function (e) {
-      if (currentRole === null) return;
-      const now = Date.now();
-      const active = document.activeElement;
-      const inScannerManual = active && active.id === 'manualBarcodeInput';
-      if (isTypingInInput(active) && !inScannerManual && (now - hidScanLastTime > 80)) {
-        hidScanBuffer = ''; hidScanLastTime = now; return;
-      }
-      if (e.key === 'Enter') {
-        const code = hidScanBuffer.trim();
-        hidScanBuffer = ''; hidScanLastTime = 0;
-        if (code.length >= 4) { e.preventDefault(); handleScannedCode(code); }
-        return;
-      }
-      if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (now - hidScanLastTime > 120) hidScanBuffer = '';
-        hidScanBuffer += e.key; hidScanLastTime = now;
-      }
-    });
-
-    async function startBarcodeDecodeLoop(videoEl) {
-      const formats = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'];
-      let detector = null;
-      if ('BarcodeDetector' in window) {
-        try { detector = new window.BarcodeDetector({ formats }); } catch (e) { detector = null; }
-      }
-      if (detector) {
-        const tick = async () => {
-          if (!videoStream || scannerBusy) return;
-          try {
-            if (videoEl.readyState >= 2) {
-              const codes = await detector.detect(videoEl);
-              if (codes && codes.length && codes[0].rawValue) {
-                scannerBusy = true; handleScannedCode(codes[0].rawValue); return;
-              }
-            }
-          } catch (e) {}
-          scannerRafId = requestAnimationFrame(tick);
-        };
-        scannerRafId = requestAnimationFrame(tick);
-        return;
-      }
-      if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
-        try {
-          zxingReader = new window.ZXing.BrowserMultiFormatReader();
-          await zxingReader.decodeFromVideoElementContinuously(videoEl, (result) => {
-            if (scannerBusy || !videoStream) return;
-            if (result && result.getText) { scannerBusy = true; handleScannedCode(result.getText()); }
-          });
-        } catch (e) {}
-      }
-    }
-
+    // ==================== 11. 扫码器 ====================
     function openScanner(ctx) {
-      scannerContext = ctx; scannerBusy = false;
+      scannerContext = ctx;
       document.getElementById('manualBarcodeInput').value = '';
-      const sampleCodes = [];
-      state.products.forEach(p => {
-        if (hasVariants(p)) p.variants.forEach(v => { if (v.barcode && sampleCodes.length < 4) sampleCodes.push({ code: v.barcode, label: `${p.name} ${v.name}` }); });
-        else if (p.barcode && sampleCodes.length < 4) sampleCodes.push({ code: p.barcode, label: p.name });
-      });
-      document.getElementById('mockBarcodeList').innerHTML = sampleCodes.map(s => `
-        <button type="button" onclick="handleScannedCode('${s.code}')" class="px-2 py-1 bg-slate-800 border border-slate-600 rounded-lg text-[10px] text-emerald-300">${s.label}</button>
+      document.getElementById('mockBarcodeList').innerHTML = state.products.slice(0, 4).map(p => `
+        <button type="button" onclick="handleScannedCode('${p.barcode}')" class="px-2 py-1 bg-slate-800 border border-slate-600 rounded-lg text-[10px] text-emerald-300">${p.barcode}</button>
       `).join('');
       document.getElementById('scannerModal').classList.remove('hidden');
-
-      const v = document.getElementById('scannerVideo'), ph = document.getElementById('scannerPlaceholder');
-      v.classList.add('hidden'); ph.classList.remove('hidden');
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
-          .then(async s => {
-            videoStream = s; v.srcObject = s; v.classList.remove('hidden'); ph.classList.add('hidden');
-            await v.play(); startBarcodeDecodeLoop(v);
-          }).catch(err => showErrorModal('无法打开摄像头', err));
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+          .then(s => {
+            videoStream = s;
+            const v = document.getElementById('scannerVideo');
+            v.srcObject = s; v.classList.remove('hidden');
+            document.getElementById('scannerPlaceholder').classList.add('hidden');
+            v.play();
+          }).catch(() => {});
       }
     }
-
     function closeScanner() {
-      scannerBusy = true;
-      if (scannerRafId) { cancelAnimationFrame(scannerRafId); scannerRafId = null; }
-      if (zxingReader) { try { zxingReader.reset(); } catch (e) {} zxingReader = null; }
       if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
       document.getElementById('scannerModal').classList.add('hidden');
     }
-
     function handleScannedCode(code) {
       code = (code || '').trim();
       if (!code) return;
       closeScanner();
       if (scannerContext === 'product') { document.getElementById('prodBarcode').value = code; return; }
-      const hit = findProductByBarcode(code);
-      if (!hit) { showToast(`${t('notFoundBarcode')}: ${code}`); return; }
-      const pid = hit.product.id, vid = hit.variant ? hit.variant.id : '';
-      if (scannerContext === 'pos') { switchTab('pos'); addToCart(pid, vid); }
+      const found = state.products.find(p => p.barcode === code);
+      if (!found) { showToast(t('notFoundBarcode')); return; }
+      if (scannerContext === 'pos') { switchTab('pos'); addToCart(found.id); }
       else if (scannerContext === 'purchase') {
         switchTab('purchase');
-        document.getElementById('purchaseProductSelect').value = `${pid}::${vid}`;
+        document.getElementById('purchaseProductSelect').value = found.id;
         onPurchaseProductChange();
       } else if (scannerContext === 'returns') {
         switchTab('returns');
-        document.getElementById('returnProductSelect').value = `${pid}::${vid}`;
+        document.getElementById('returnProductSelect').value = found.id;
         onReturnProductChange();
       }
     }
 
     // ==================== 12. 流水与设置 ====================
     function renderRecords() {
-      const fType = document.getElementById('filterType'), fCurr = document.getElementById('filterCurrency'), fPay = document.getElementById('filterPayment');
-      const curType = fType.value || 'ALL', curCurr = fCurr.value || 'ALL', curPay = fPay.value || 'ALL';
+      const fType = document.getElementById('filterType');
+      const fCurr = document.getElementById('filterCurrency');
+      const fPay = document.getElementById('filterPayment');
+      const curType = fType.value || 'ALL';
+      const curCurr = fCurr.value || 'ALL';
+      const curPay = fPay.value || 'ALL';
+
       fType.innerHTML = `<option value="ALL">${t('typeAll')}</option><option value="SALE">${t('typeSale')}</option><option value="PURCHASE">${t('typePurchase')}</option><option value="RETURN">${t('typeReturn')}</option>`;
       fCurr.innerHTML = `<option value="ALL">${t('currAll')}</option>` + CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
       fPay.innerHTML = `<option value="ALL">${t('payAll')}</option>` + PAYMENTS.map(p => `<option value="${p.id}">${getPayName(p.id)}</option>`).join('');
       fType.value = curType; fCurr.value = curCurr; fPay.value = curPay;
-      const list = state.records.filter(r => (curType === 'ALL' || r.type === curType) && (curCurr === 'ALL' || r.currency === curCurr) && (curPay === 'ALL' || r.paymentMethod === curPay));
+
+      const list = state.records.filter(r =>
+        (curType === 'ALL' || r.type === curType) &&
+        (curCurr === 'ALL' || r.currency === curCurr) &&
+        (curPay === 'ALL' || r.paymentMethod === curPay)
+      );
       const isAdmin = currentRole === 'admin';
       document.getElementById('recordsListContainer').innerHTML = list.length ? list.map(r => {
-        const isSale = r.type === 'SALE', isRet = r.type === 'RETURN';
+        const isSale = r.type === 'SALE';
+        const isRet = r.type === 'RETURN';
         const badgeCls = isSale ? 'bg-emerald-50 text-emerald-700' : (isRet ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700');
         const badgeTxt = isSale ? t('typeSale') : (isRet ? t('typeReturn') : t('typePurchase'));
         const amtCls = isSale ? 'text-emerald-600' : (isRet ? 'text-rose-600' : 'text-blue-600');
@@ -2471,7 +2239,9 @@
       state.settings.ratesToMMK.CNY = Number(document.getElementById('rateCNY').value) || 580;
       state.settings.ratesToMMK.USD = Number(document.getElementById('rateUSD').value) || 4200;
       state.settings.ratesToMMK.THB = Number(document.getElementById('rateTHB').value) || 120;
-      saveState(); refreshCurrentTab(); showToast(t('savedSuccess'));
+      saveState();
+      refreshCurrentTab();
+      showToast(t('savedSuccess'));
     }
     function renderPasswordSettings() {
       document.getElementById('newAdminPwd').value = state.settings.adminPwd;
@@ -2480,7 +2250,8 @@
     function savePasswords() {
       state.settings.adminPwd = document.getElementById('newAdminPwd').value.trim() || '888888';
       state.settings.staffPwd = document.getElementById('newStaffPwd').value.trim() || '123456';
-      saveState(); showToast(t('savedSuccess'));
+      saveState();
+      showToast(t('savedSuccess'));
     }
     function renderQrSettings() {
       document.getElementById('qrSettingsList').innerHTML = PAYMENTS.filter(p => p.qr).map(p => {
@@ -2512,16 +2283,16 @@
       r.onload = ev => {
         try {
           const d = JSON.parse(ev.target.result);
-          if (d.products && d.records && d.settings) {
-            d.products = d.products.map(normalizeProduct);
-            state = d; saveState(); refreshCurrentTab(); showToast(t('savedSuccess'));
-          }
+          if (d.products && d.records && d.settings) { state = d; saveState(); refreshCurrentTab(); showToast(t('savedSuccess')); }
         } catch (err) {}
       };
       r.readAsText(f);
     }
     function openResetConfirm() { document.getElementById('resetConfirmModal').classList.remove('hidden'); }
-    function confirmResetDemo() { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); closeModal('resetConfirmModal'); refreshCurrentTab(); showToast(t('savedSuccess')); }
+    function confirmResetDemo() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); closeModal('resetConfirmModal'); refreshCurrentTab(); showToast(t('savedSuccess'));
+    }
 
     // ==================== 13. 启动初始化 ====================
     window.onload = function() {
