@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SmartPOS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
   <title>SmartPOS 进销存</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1023,7 +1029,7 @@
     let cloudApp = null;
     let cloudDb = null;
     let cloudUnsub = null;
-    let cloudStatus = 'offline'; // 'offline' | 'syncing' | 'connected'
+    let cloudStatus = 'offline';
     let cloudIgnoreNextSnapshot = false;
     let cloudPushTimer = null;
     let cloudConfigState = loadCloudConfig();
@@ -1063,7 +1069,6 @@
     function setCloudStatus(status, customHint) {
       cloudStatus = status;
       const badge = document.getElementById('cloudSyncBadge');
-      const badgeTxt = document.getElementById('cloudSyncBadgeText');
       const cardStatus = document.getElementById('cloudCardStatus');
       const hint = document.getElementById('cloudLastSyncHint');
       const map = {
@@ -1086,7 +1091,6 @@
     function parseFirebaseConfigInput(raw) {
       if (!raw || !raw.trim()) return null;
       let txt = raw.trim();
-      // 兼容直接粘贴 const firebaseConfig = { ... }; 或带注释的 JS 对象
       const match = txt.match(/\{[\s\S]*\}/);
       if (match) txt = match[0];
       try {
