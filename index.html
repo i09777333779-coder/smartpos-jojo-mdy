@@ -1916,6 +1916,7 @@
       `).join('');
 
       const list = state.products.filter(p => {
+        if (getTotalStock(p) <= 0) return false;
         const varMatch = hasVariants(p) && p.variants.some(v => (v.name || '').toLowerCase().includes(q) || (v.barcode || '').toLowerCase().includes(q));
         const matchQ = p.name.toLowerCase().includes(q) || (p.barcode || '').toLowerCase().includes(q) || varMatch;
         const matchC = posCategory === 'ALL' || (p.category || '通用') === posCategory;
@@ -1934,7 +1935,8 @@
             </div>
             <div>
               <div class="text-xs font-bold text-slate-900 line-clamp-2 leading-tight min-h-[30px]">${p.name}</div>
-              ${hasVariants(p) ? `<div class="flex flex-wrap gap-1 mt-1">${p.variants.map(v => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold leading-tight">${v.name}</span>`).join('')}</div>` : ''}
+              ${p.category ? `<div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold leading-tight">${p.category}</span></div>` : ''}
+              ${hasVariants(p) ? (() => { const inStockVars = p.variants.filter(v => Number(v.stock || 0) > 0); return inStockVars.length ? `<div class="flex flex-wrap gap-1 mt-1">${inStockVars.map(v => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold leading-tight">${v.name}</span>`).join('')}</div>` : ''; })() : ''}
               <div class="text-xs font-extrabold text-indigo-600 mt-1.5">${getPriceRangeText(p, base)}</div>
             </div>
           </div>
@@ -1952,7 +1954,8 @@
     function openVariantPickModal(p) {
       const base = state.settings.baseCurrency;
       document.getElementById('variantPickTitle').textContent = p.name;
-      document.getElementById('variantPickList').innerHTML = p.variants.map(v => `
+      const inStockVariants = p.variants.filter(v => Number(v.stock || 0) > 0);
+      document.getElementById('variantPickList').innerHTML = (inStockVariants.length ? inStockVariants : p.variants).map(v => `
         <button type="button" onclick="addToCart('${p.id}','${v.id}'); closeModal('variantPickModal');" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 text-left transition">
           <div>
             <div class="text-sm font-bold text-slate-800">${v.name || '-'}</div>
