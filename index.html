@@ -23,11 +23,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap');
+    html, body {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+    }
     body {
       font-family: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1653,8 +1656,9 @@
     }
 
     const SESSION_ROLE_KEY = 'smartpos_session_role';
+    const SESSION_TAB_KEY = 'smartpos_session_tab';
 
-    function applyRoleSessionUI(role) {
+    function applyRoleSessionUI(role, initialTab) {
       currentRole = role;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
@@ -1668,7 +1672,7 @@
       document.getElementById('headerCurrencyQuickSelect').value = state.settings.baseCurrency;
       applyLanguage();
       updateDashRoleButtons();
-      switchTab('dashboard');
+      switchTab(initialTab || 'dashboard');
       safeCreateIcons();
     }
 
@@ -1727,7 +1731,7 @@
 
     function handleLogout() {
       currentRole = null;
-      try { sessionStorage.removeItem(SESSION_ROLE_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(SESSION_ROLE_KEY); sessionStorage.removeItem(SESSION_TAB_KEY); } catch (e) {}
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -1738,6 +1742,7 @@
     function switchTab(tab) {
       if (currentRole !== 'admin' && (tab === 'reports' || tab === 'settings')) tab = 'dashboard';
       currentTab = tab;
+      try { sessionStorage.setItem(SESSION_TAB_KEY, tab); } catch (e) {}
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab)?.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('sidebar-item-active', b.getAttribute('data-tab') === tab));
@@ -2835,6 +2840,14 @@
     function openResetConfirm() { document.getElementById('resetConfirmModal').classList.remove('hidden'); }
     function confirmResetDemo() { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); closeModal('resetConfirmModal'); refreshCurrentTab(); showToast(t('savedSuccess')); }
 
+    // 防止已登录状态下误刷新或误关闭标签页
+    window.addEventListener('beforeunload', function(e) {
+      if (currentRole !== null) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     // ==================== 13. 启动初始化 ====================
     window.onload = function() {
       applyLanguage();
@@ -2842,9 +2855,10 @@
       initCloudSync(false);
       try {
         const savedRole = sessionStorage.getItem(SESSION_ROLE_KEY);
+        const savedTab = sessionStorage.getItem(SESSION_TAB_KEY);
         if (savedRole === 'admin' || savedRole === 'staff') {
           loginRole = savedRole;
-          applyRoleSessionUI(savedRole);
+          applyRoleSessionUI(savedRole, savedTab || 'dashboard');
         }
       } catch (e) {}
     };
