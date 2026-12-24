@@ -2299,16 +2299,24 @@
         box.innerHTML = '';
         return;
       }
+      const pNamePh = state.lang === 'my' ? 'အမျိုးအစားခွဲ (ဥပမာ S, 500ml)' : '规格名 (如 500ml)';
+      const barcodePh = state.lang === 'my' ? 'ဘားကုဒ်' : '条码';
+      const costPh = state.lang === 'my' ? 'ဝယ်ဈေး' : '进价';
+      const pricePh = state.lang === 'my' ? 'ရောင်းဈေး *' : '售价 *';
+      const stockPh = state.lang === 'my' ? 'လက်ကျန်' : '库存';
+      const alertPh = state.lang === 'my' ? 'သတိပေးနှုန်း' : '库存预警';
+
       box.innerHTML = editingVariants.map((v, i) => `
         <div class="bg-white rounded-xl p-2.5 border border-indigo-200 space-y-2">
           <div class="grid grid-cols-2 gap-2">
-            <input type="text" placeholder="规格名 (如 500ml)" value="${v.name || ''}" oninput="editingVariants[${i}].name=this.value" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />
-            <input type="text" placeholder="条码" value="${v.barcode || ''}" oninput="editingVariants[${i}].barcode=this.value" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
+            <input type="text" placeholder="${pNamePh}" value="${v.name || ''}" oninput="editingVariants[${i}].name=this.value" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />
+            <input type="text" placeholder="${barcodePh}" value="${v.barcode || ''}" oninput="editingVariants[${i}].barcode=this.value" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            ${isAdmin ? `<input type="number" placeholder="进价" value="${v.cost || 0}" oninput="editingVariants[${i}].cost=Number(this.value)||0" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />` : ''}
-            <input type="number" placeholder="售价 *" value="${v.price || 0}" oninput="editingVariants[${i}].price=Number(this.value)||0" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-indigo-600" />
-            <input type="number" placeholder="库存" value="${v.stock || 0}" ${!isAdmin ? 'disabled' : ''} oninput="editingVariants[${i}].stock=Number(this.value)||0" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold disabled:bg-slate-200" />
+          <div class="grid grid-cols-2 gap-2">
+            ${isAdmin ? `<input type="number" placeholder="${costPh}" value="${v.cost ? v.cost : ''}" oninput="editingVariants[${i}].cost=Number(this.value)||0" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />` : ''}
+            <input type="number" placeholder="${pricePh}" value="${v.price ? v.price : ''}" oninput="editingVariants[${i}].price=Number(this.value)||0" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-indigo-600" />
+            <input type="number" placeholder="${stockPh}" value="${v.stock ? v.stock : ''}" ${!isAdmin ? 'disabled' : ''} oninput="editingVariants[${i}].stock=Number(this.value)||0" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold disabled:bg-slate-200" />
+            <input type="number" placeholder="${alertPh}" value="${v.alert ? v.alert : ''}" oninput="editingVariants[${i}].alert=Number(this.value)||0" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />
           </div>
           <div class="flex justify-end">
             <button type="button" onclick="removeVariantRow(${i})" class="text-[11px] font-bold text-rose-600">${t('delete')}</button>
@@ -2325,7 +2333,7 @@
         cost: Number(document.getElementById('prodCost')?.value) || 0,
         price: Number(document.getElementById('prodPrice')?.value) || 0,
         stock: 0,
-        alert: Number(document.getElementById('prodAlert')?.value) || 5
+        alert: 0
       });
       renderVariantsEditor();
     }
