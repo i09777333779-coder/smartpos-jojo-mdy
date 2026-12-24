@@ -923,6 +923,10 @@
       </div>
       <h3 class="text-sm font-extrabold text-slate-900" data-i18n="clearAllProductsConfirmTitle">确认清空所有商品数据？</h3>
       <p class="text-xs text-slate-500 leading-relaxed" data-i18n="clearAllProductsConfirmDesc">确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。</p>
+      <label class="flex items-start gap-2.5 text-left bg-rose-50/70 border border-rose-200 rounded-xl p-3 cursor-pointer select-none">
+        <input id="clearRecordsCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-rose-600 rounded shrink-0" />
+        <span class="text-xs font-bold text-rose-800 leading-snug" data-i18n="alsoClearRecordsLabel">同时清空所有交易流水（首页今日销售、毛利、订单明细与报表将一并归零）</span>
+      </label>
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="closeModal('clearAllProductsModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" data-i18n="cancel">取消</button>
         <button type="button" onclick="confirmClearAllProducts()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold" data-i18n="confirmClear">确认清空</button>
@@ -1017,7 +1021,7 @@
         addVariant: '加子规格', pickVariantHint: '请选择要加入购物车的子商品',
         subSkuCount: '个子规格',
         todayOrdersModalTitle: '今日销售订单明细', todayOrdersEmpty: '今日暂无销售订单',
-        scanQueryStock: '扫码查库存', stockQueryTitle: '商品库存查询结果', continueScanQuery: '继续扫码查询', clearAllProductsBtn: '一键清空所有商品（含图片）', clearAllProductsConfirmTitle: '确认清空所有商品数据？', clearAllProductsConfirmDesc: '确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。', confirmClear: '确认清空', clearedAllProductsMsg: '已清空所有商品及图片数据'
+        scanQueryStock: '扫码查库存', stockQueryTitle: '商品库存查询结果', continueScanQuery: '继续扫码查询', clearAllProductsBtn: '一键清空所有商品（含图片）', clearAllProductsConfirmTitle: '确认清空所有商品数据？', clearAllProductsConfirmDesc: '确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。', confirmClear: '确认清空', clearedAllProductsMsg: '已清空所有商品及图片数据', alsoClearRecordsLabel: '同时清空所有交易流水（首页今日销售、毛利、订单明细与报表将一并归零）', clearedAllProductsAndRecordsMsg: '已清空所有商品、图片及交易流水'
       },
       my: {
         selectRole: 'အကောင့်အမျိုးအစား ရွေးပါ', roleAdmin: 'မန်နေဂျာ', roleAdminDesc: 'အပြည့်အဝ လုပ်ပိုင်ခွင့် / အမြတ်စာရင်း',
@@ -1081,7 +1085,7 @@
         addVariant: 'အမျိုးအစားခွဲ ထည့်', pickVariantHint: 'ဈေးခြင်းထဲထည့်မည့် အမျိုးအစားခွဲကို ရွေးပါ',
         subSkuCount: 'မျိုးခွဲ',
         todayOrdersModalTitle: 'ယနေ့ အရောင်းဘောင်ချာ အသေးစိတ်', todayOrdersEmpty: 'ယနေ့ အရောင်းဘောင်ချာ မရှိသေးပါ',
-        scanQueryStock: 'လက်ကျန် စကင်စစ်', stockQueryTitle: 'ပစ္စည်းလက်ကျန် စစ်ဆေးမှုရလဒ်', continueScanQuery: 'ဆက်လက်စကင်စစ်', clearAllProductsBtn: 'ပစ္စည်းအားလုံး ဖျက်မည် (ပုံအပါ)', clearAllProductsConfirmTitle: 'ပစ္စည်းဒေတာအားလုံး ဖျက်ရန် သေချာပါသလား?', clearAllProductsConfirmDesc: 'ပစ္စည်းများ၊ အမျိုးအစားခွဲများနှင့် ပုံများအားလုံး ပျက်သွားပါမည်။ ပြန်ယူ၍မရနိုင်ပါ။', confirmClear: 'သေချာသည် ဖျက်မည်', clearedAllProductsMsg: 'ပစ္စည်းနှင့် ပုံများအားလုံး ဖျက်ပြီးပါပြီ'
+        scanQueryStock: 'လက်ကျန် စကင်စစ်', stockQueryTitle: 'ပစ္စည်းလက်ကျန် စစ်ဆေးမှုရလဒ်', continueScanQuery: 'ဆက်လက်စကင်စစ်', clearAllProductsBtn: 'ပစ္စည်းအားလုံး ဖျက်မည် (ပုံအပါ)', clearAllProductsConfirmTitle: 'ပစ္စည်းဒေတာအားလုံး ဖျက်ရန် သေချာပါသလား?', clearAllProductsConfirmDesc: 'ပစ္စည်းများ၊ အမျိုးအစားခွဲများနှင့် ပုံများအားလုံး ပျက်သွားပါမည်။ ပြန်ယူ၍မရနိုင်ပါ။', confirmClear: 'သေချာသည် ဖျက်မည်', clearedAllProductsMsg: 'ပစ္စည်းနှင့် ပုံများအားလုံး ဖျက်ပြီးပါပြီ', alsoClearRecordsLabel: 'အရောင်း/အဝယ်/ပြန်အပ် မှတ်တမ်းအားလုံးပါ တစ်ပါတည်း ဖျက်မည် (ပင်မစာမျက်နှာ ယနေ့စာရင်းပါ 0 ဖြစ်သွားမည်)', clearedAllProductsAndRecordsMsg: 'ပစ္စည်း၊ ပုံများနှင့် အရောင်းမှတ်တမ်းအားလုံး ဖျက်ပြီးပါပြီ'
       }
     };
 
@@ -2708,17 +2712,23 @@
     }
 
     function openClearAllProductsConfirm() {
+      const cb = document.getElementById('clearRecordsCheckbox');
+      if (cb) cb.checked = false;
       document.getElementById('clearAllProductsModal')?.classList.remove('hidden');
       safeCreateIcons();
     }
 
     function confirmClearAllProducts() {
+      const alsoClearRecords = Boolean(document.getElementById('clearRecordsCheckbox')?.checked);
       state.products = [];
       cart = [];
+      if (alsoClearRecords) {
+        state.records = [];
+      }
       saveState();
       closeModal('clearAllProductsModal');
       refreshCurrentTab();
-      showToast(t('clearedAllProductsMsg'));
+      showToast(alsoClearRecords ? t('clearedAllProductsAndRecordsMsg') : t('clearedAllProductsMsg'));
     }
 
     function openResetConfirm() { document.getElementById('resetConfirmModal').classList.remove('hidden'); }
