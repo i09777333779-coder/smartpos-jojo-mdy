@@ -1637,13 +1637,13 @@
       const expected = loginRole === 'admin' ? (state.settings.adminPwd || '888888') : (state.settings.staffPwd || '123456');
       if (pwd !== expected) { if (err) { err.textContent = t('pwdError'); err.classList.remove('hidden'); } return; }
       err?.classList.add('hidden');
-      try { localStorage.setItem(SESSION_ROLE_KEY, loginRole); } catch (e) {}
+      try { sessionStorage.setItem(SESSION_ROLE_KEY, loginRole); } catch (e) {}
       applyRoleSessionUI(loginRole);
     }
 
     function handleLogout() {
       currentRole = null;
-      try { localStorage.removeItem(SESSION_ROLE_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(SESSION_ROLE_KEY); } catch (e) {}
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -2749,7 +2749,7 @@
       safeCreateIcons();
       initCloudSync(false);
       try {
-        const savedRole = localStorage.getItem(SESSION_ROLE_KEY);
+        const savedRole = sessionStorage.getItem(SESSION_ROLE_KEY);
         if (savedRole === 'admin' || savedRole === 'staff') {
           loginRole = savedRole;
           applyRoleSessionUI(savedRole);
