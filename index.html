@@ -659,8 +659,9 @@
                   <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
                 </label>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button type="button" onclick="openResetConfirm()" class="w-full py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-xs font-bold" data-i18n="resetDemo">重置示例数据</button>
+                <button type="button" onclick="openClearNumbersOnlyConfirm()" class="w-full py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-bold shadow-sm" data-i18n="clearNumbersOnlyBtn">清空价格库存与流水（保留商品）</button>
                 <button type="button" onclick="openClearAllProductsConfirm()" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm" data-i18n="clearAllProductsBtn">一键清空所有商品（含图片）</button>
               </div>
             </div>
@@ -955,6 +956,21 @@
     </div>
   </div>
 
+  <!-- ==================== 弹窗：清空价格库存与流水（保留商品）确认 ==================== -->
+  <div id="clearNumbersOnlyModal" class="hidden fixed inset-0 z-[85] bg-black/65 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center mx-auto">
+        <i data-lucide="eraser" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-sm font-extrabold text-slate-900" data-i18n="clearNumbersOnlyConfirmTitle">确认清空价格、库存与利润数据？</h3>
+      <p class="text-xs text-slate-500 leading-relaxed" data-i18n="clearNumbersOnlyConfirmDesc">将保留所有商品名称、分类、条码、图片及子规格结构，但把所有商品及子规格的进价、售价、库存归零，并清空全部交易流水与利润报表。</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('clearNumbersOnlyModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" data-i18n="cancel">取消</button>
+        <button type="button" onclick="confirmClearNumbersOnly()" class="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-bold" data-i18n="confirmClear">确认清空</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 弹窗：首页快捷切换身份登录 ==================== -->
   <div id="quickRoleSwitchModal" class="hidden fixed inset-0 z-[88] bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 shadow-2xl">
@@ -1064,7 +1080,11 @@
         subSkuCount: '个子规格',
         todayOrdersModalTitle: '今日销售订单明细', todayOrdersEmpty: '今日暂无销售订单',
         scanQueryStock: '扫码查库存', stockQueryTitle: '商品库存查询结果', continueScanQuery: '继续扫码查询', clearAllProductsBtn: '一键清空所有商品（含图片）', clearAllProductsConfirmTitle: '确认清空所有商品数据？', clearAllProductsConfirmDesc: '确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。', confirmClear: '确认清空', clearedAllProductsMsg: '已清空所有商品及图片数据', alsoClearRecordsLabel: '同时清空所有交易流水（首页今日销售、毛利、订单明细与报表将一并归零）', clearedAllProductsAndRecordsMsg: '已清空所有商品、图片及交易流水',
-        quickSwitchRole: '快捷切换身份', enterRolePwd: '请输入该身份的登录密码', switchedRoleMsg: '已切换为'
+        quickSwitchRole: '快捷切换身份', enterRolePwd: '请输入该身份的登录密码', switchedRoleMsg: '已切换为',
+        clearNumbersOnlyBtn: '清空价格库存与流水（保留商品）',
+        clearNumbersOnlyConfirmTitle: '确认清空价格、库存与利润数据？',
+        clearNumbersOnlyConfirmDesc: '将保留所有商品名称、分类、条码、图片及子规格结构，但把所有商品及子规格的进价、售价、库存归零，并清空全部交易流水与利润报表。',
+        clearedNumbersOnlyMsg: '已保留商品档案，并将所有价格、库存及交易利润数据归零'
       },
       my: {
         selectRole: 'အကောင့်အမျိုးအစား ရွေးပါ', roleAdmin: 'မန်နေဂျာ', roleAdminDesc: 'အပြည့်အဝ လုပ်ပိုင်ခွင့် / အမြတ်စာရင်း',
@@ -1129,7 +1149,11 @@
         subSkuCount: 'မျိုးခွဲ',
         todayOrdersModalTitle: 'ယနေ့ အရောင်းဘောင်ချာ အသေးစိတ်', todayOrdersEmpty: 'ယနေ့ အရောင်းဘောင်ချာ မရှိသေးပါ',
         scanQueryStock: 'လက်ကျန် စကင်စစ်', stockQueryTitle: 'ပစ္စည်းလက်ကျန် စစ်ဆေးမှုရလဒ်', continueScanQuery: 'ဆက်လက်စကင်စစ်', clearAllProductsBtn: 'ပစ္စည်းအားလုံး ဖျက်မည် (ပုံအပါ)', clearAllProductsConfirmTitle: 'ပစ္စည်းဒေတာအားလုံး ဖျက်ရန် သေချာပါသလား?', clearAllProductsConfirmDesc: 'ပစ္စည်းများ၊ အမျိုးအစားခွဲများနှင့် ပုံများအားလုံး ပျက်သွားပါမည်။ ပြန်ယူ၍မရနိုင်ပါ။', confirmClear: 'သေချာသည် ဖျက်မည်', clearedAllProductsMsg: 'ပစ္စည်းနှင့် ပုံများအားလုံး ဖျက်ပြီးပါပြီ', alsoClearRecordsLabel: 'အရောင်း/အဝယ်/ပြန်အပ် မှတ်တမ်းအားလုံးပါ တစ်ပါတည်း ဖျက်မည် (ပင်မစာမျက်နှာ ယနေ့စာရင်းပါ 0 ဖြစ်သွားမည်)', clearedAllProductsAndRecordsMsg: 'ပစ္စည်း၊ ပုံများနှင့် အရောင်းမှတ်တမ်းအားလုံး ဖျက်ပြီးပါပြီ',
-        quickSwitchRole: 'အကောင့်အမြန်ပြောင်းရန်', enterRolePwd: 'စကားဝှက် ရိုက်ထည့်ပါ', switchedRoleMsg: 'ပြောင်းလဲပြီးပါပြီ'
+        quickSwitchRole: 'အကောင့်အမြန်ပြောင်းရန်', enterRolePwd: 'စကားဝှက် ရိုက်ထည့်ပါ', switchedRoleMsg: 'ပြောင်းလဲပြီးပါပြီ',
+        clearNumbersOnlyBtn: 'ဈေး/လက်ကျန်/စာရင်းရှင်း (ပစ္စည်းချန်ထားမည်)',
+        clearNumbersOnlyConfirmTitle: 'ဈေးနှုန်း၊ လက်ကျန်နှင့် အမြတ်စာရင်းများ ရှင်းရန် သေချာပါသလား?',
+        clearNumbersOnlyConfirmDesc: 'ပစ္စည်းအမည်၊ ပုံ၊ ဘားကုဒ်နှင့် အမျိုးအစားခွဲများကို မဖျက်ဘဲ ဝယ်ဈေး၊ ရောင်းဈေး၊ လက်ကျန်နှင့် အရောင်း/အမြတ်မှတ်တမ်းအားလုံးကို 0 ဖြစ်အောင် ရှင်းလင်းပါမည်။',
+        clearedNumbersOnlyMsg: 'ပစ္စည်းများကို ချန်ထားပြီး ဈေးနှုန်း၊ လက်ကျန်နှင့် အမြတ်စာရင်းအားလုံးကို ရှင်းလင်းပြီးပါပြီ'
       }
     };
 
@@ -2839,6 +2863,32 @@
       closeModal('clearAllProductsModal');
       refreshCurrentTab();
       showToast(alsoClearRecords ? t('clearedAllProductsAndRecordsMsg') : t('clearedAllProductsMsg'));
+    }
+
+    function openClearNumbersOnlyConfirm() {
+      document.getElementById('clearNumbersOnlyModal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function confirmClearNumbersOnly() {
+      state.products = (state.products || []).map(p => ({
+        ...p,
+        cost: 0,
+        price: 0,
+        stock: 0,
+        variants: Array.isArray(p.variants) ? p.variants.map(v => ({
+          ...v,
+          cost: 0,
+          price: 0,
+          stock: 0
+        })) : []
+      }));
+      state.records = [];
+      cart = [];
+      saveState();
+      closeModal('clearNumbersOnlyModal');
+      refreshCurrentTab();
+      showToast(t('clearedNumbersOnlyMsg'));
     }
 
     function openResetConfirm() { document.getElementById('resetConfirmModal').classList.remove('hidden'); }
