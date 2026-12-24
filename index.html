@@ -27,6 +27,7 @@
       font-family: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1611,13 +1612,10 @@
       document.getElementById('loginErrorMsg')?.classList.add('hidden');
     }
 
-    function handleLogin() {
-      const pwd = (document.getElementById('loginPasswordInput')?.value || '').trim();
-      const err = document.getElementById('loginErrorMsg');
-      const expected = loginRole === 'admin' ? (state.settings.adminPwd || '888888') : (state.settings.staffPwd || '123456');
-      if (pwd !== expected) { if (err) { err.textContent = t('pwdError'); err.classList.remove('hidden'); } return; }
-      err?.classList.add('hidden');
-      currentRole = loginRole;
+    const SESSION_ROLE_KEY = 'smartpos_session_role';
+
+    function applyRoleSessionUI(role) {
+      currentRole = role;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
       const isAdmin = currentRole === 'admin';
@@ -1633,8 +1631,19 @@
       safeCreateIcons();
     }
 
+    function handleLogin() {
+      const pwd = (document.getElementById('loginPasswordInput')?.value || '').trim();
+      const err = document.getElementById('loginErrorMsg');
+      const expected = loginRole === 'admin' ? (state.settings.adminPwd || '888888') : (state.settings.staffPwd || '123456');
+      if (pwd !== expected) { if (err) { err.textContent = t('pwdError'); err.classList.remove('hidden'); } return; }
+      err?.classList.add('hidden');
+      try { localStorage.setItem(SESSION_ROLE_KEY, loginRole); } catch (e) {}
+      applyRoleSessionUI(loginRole);
+    }
+
     function handleLogout() {
       currentRole = null;
+      try { localStorage.removeItem(SESSION_ROLE_KEY); } catch (e) {}
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -2739,6 +2748,13 @@
       applyLanguage();
       safeCreateIcons();
       initCloudSync(false);
+      try {
+        const savedRole = localStorage.getItem(SESSION_ROLE_KEY);
+        if (savedRole === 'admin' || savedRole === 'staff') {
+          loginRole = savedRole;
+          applyRoleSessionUI(savedRole);
+        }
+      } catch (e) {}
     };
   </script>
 </body>
