@@ -404,6 +404,7 @@
                 <span data-i18n="scan">扫码</span>
               </button>
             </div>
+            <div id="purchaseCategoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             <div id="purchaseSelectedPreview" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100"></div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="selectProduct">选择商品 / 子规格</label>
@@ -462,6 +463,7 @@
                 <span data-i18n="scan">扫码</span>
               </button>
             </div>
+            <div id="returnCategoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             <div id="returnSelectedPreview" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100"></div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="selectProduct">选择商品 / 子规格</label>
@@ -523,6 +525,10 @@
             <button type="button" onclick="openScanner('stockQuery')" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
               <i data-lucide="scan-search" class="w-4 h-4"></i>
               <span data-i18n="scanQueryStock">扫码查库存</span>
+            </button>
+            <button type="button" onclick="openClearOutOfStockModal()" class="admin-only px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>清理无库存</span>
             </button>
             <button type="button" onclick="openProductModal('')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -992,6 +998,26 @@
     </div>
   </div>
 
+  <!-- ==================== 弹窗：批量清理无库存商品/子规格 ==================== -->
+  <div id="clearOutOfStockModal" class="hidden fixed inset-0 z-[86] bg-black/65 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-rose-600 flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>批量清理无库存商品 / 子规格</span>
+        </h3>
+        <button type="button" onclick="closeModal('clearOutOfStockModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">仅删除<strong>库存 ≤ 0</strong> 的商品或子规格；同一商品下<strong>仍有库存</strong>的其他子规格会被完整保留。</p>
+      <div id="clearOutOfStockSummary" class="text-xs font-bold text-slate-800 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2"></div>
+      <div id="clearOutOfStockList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('clearOutOfStockModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" data-i18n="cancel">取消</button>
+        <button type="button" id="confirmClearOutOfStockBtn" onclick="confirmClearOutOfStock()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold disabled:opacity-40">确认删除无库存</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 58mm 热敏打印容器 -->
   <div id="receiptPrintArea" class="hidden"></div>
 
@@ -1213,6 +1239,8 @@
     let loginRole = 'admin';
     let currentTab = 'dashboard';
     let posCategory = 'ALL';
+    let purchaseCategory = 'ALL';
+    let returnCategory = 'ALL';
     let reportRange = 'today';
     let cart = [];
     let selectedCurrency = state.settings.baseCurrency || 'MMK';
@@ -1931,7 +1959,9 @@
     function renderPosProducts() {
       const q = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
       const base = state.settings.baseCurrency;
-      const cats = ['ALL', ...new Set(state.products.map(p => p.category || '通用'))];
+      const inStockProducts = state.products.filter(p => getTotalStock(p) > 0);
+      const cats = ['ALL', ...new Set(inStockProducts.map(p => p.category || '通用'))];
+      if (!cats.includes(posCategory)) posCategory = 'ALL';
 
       document.getElementById('posCategoryChips').innerHTML = cats.map(c => `
         <button type="button" onclick="posCategory='${c}'; renderPosProducts()" class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${posCategory === c ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">
@@ -2145,16 +2175,25 @@
     }
 
     // ==================== 7. 采购入库 ====================
-    function buildSkuOptionsHtml() {
+    function getInStockCategories() {
+      const inStock = state.products.filter(p => getTotalStock(p) > 0);
+      return ['ALL', ...new Set(inStock.map(p => p.category || '通用'))];
+    }
+
+    function buildSkuOptionsHtml(filterCat) {
       const opts = [];
+      const catFilter = filterCat || 'ALL';
       state.products.forEach(p => {
+        const cat = p.category || '通用';
+        if (catFilter !== 'ALL' && cat !== catFilter) return;
+        const catTag = `[${cat}] `;
         if (hasVariants(p)) {
-          p.variants.forEach(v => opts.push(`<option value="${p.id}::${v.id}">${p.name} · ${v.name} (${t('stock')}:${v.stock})</option>`));
+          p.variants.forEach(v => opts.push(`<option value="${p.id}::${v.id}">${catTag}${p.name} · ${v.name} (${t('stock')}:${v.stock})</option>`));
         } else {
-          opts.push(`<option value="${p.id}::">${p.name} (${t('stock')}:${p.stock})</option>`);
+          opts.push(`<option value="${p.id}::">${catTag}${p.name} (${t('stock')}:${p.stock})</option>`);
         }
       });
-      return opts.join('');
+      return opts.join('') || `<option value="">${t('noData')}</option>`;
     }
     function parseSkuValue(val) {
       const [productId, variantId = ''] = String(val || '').split('::');
@@ -2162,7 +2201,17 @@
     }
 
     function renderPurchaseForm() {
-      document.getElementById('purchaseProductSelect').innerHTML = buildSkuOptionsHtml();
+      const cats = getInStockCategories();
+      if (!cats.includes(purchaseCategory)) purchaseCategory = 'ALL';
+      const chipEl = document.getElementById('purchaseCategoryChips');
+      if (chipEl) {
+        chipEl.innerHTML = cats.map(c => `
+          <button type="button" onclick="purchaseCategory='${c}'; renderPurchaseForm()" class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${purchaseCategory === c ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200'}">
+            ${c === 'ALL' ? t('allCategory') : c}
+          </button>
+        `).join('');
+      }
+      document.getElementById('purchaseProductSelect').innerHTML = buildSkuOptionsHtml(purchaseCategory);
       document.getElementById('purchaseCurrency').innerHTML = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('purchasePaymentMethod').innerHTML = PAYMENTS.map(p => `<option value="${p.id}">${getPayName(p.id)}</option>`).join('');
       onPurchaseProductChange();
@@ -2189,7 +2238,8 @@
           <img src="${getProdImg(sku.product)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
           <div class="min-w-0">
             <div class="text-sm font-bold text-slate-800 truncate">${sku.displayName}</div>
-            <div class="text-xs text-slate-500">${t('stock')}: <b class="text-indigo-600">${sku.stock} ${sku.product.unit}</b></div>
+            ${sku.product.category ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold leading-tight">${sku.product.category}</span></div>` : ''}
+            <div class="text-xs text-slate-500 mt-0.5">${t('stock')}: <b class="text-indigo-600">${sku.stock} ${sku.product.unit}</b></div>
           </div>
         `;
       }
@@ -2225,7 +2275,17 @@
 
     // ==================== 8. 客户退货 ====================
     function renderReturnForm() {
-      document.getElementById('returnProductSelect').innerHTML = buildSkuOptionsHtml();
+      const cats = getInStockCategories();
+      if (!cats.includes(returnCategory)) returnCategory = 'ALL';
+      const chipEl = document.getElementById('returnCategoryChips');
+      if (chipEl) {
+        chipEl.innerHTML = cats.map(c => `
+          <button type="button" onclick="returnCategory='${c}'; renderReturnForm()" class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${returnCategory === c ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'}">
+            ${c === 'ALL' ? t('allCategory') : c}
+          </button>
+        `).join('');
+      }
+      document.getElementById('returnProductSelect').innerHTML = buildSkuOptionsHtml(returnCategory);
       document.getElementById('returnCurrency').innerHTML = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('returnPaymentMethod').innerHTML = PAYMENTS.map(p => `<option value="${p.id}">${getPayName(p.id)}</option>`).join('');
       onReturnProductChange();
@@ -2253,7 +2313,8 @@
           <img src="${getProdImg(sku.product)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0" />
           <div class="min-w-0">
             <div class="text-sm font-bold text-slate-800 truncate">${sku.displayName}</div>
-            <div class="text-xs text-slate-500">${t('stock')}: <b class="text-indigo-600">${sku.stock} ${sku.product.unit}</b></div>
+            ${sku.product.category ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold leading-tight">${sku.product.category}</span></div>` : ''}
+            <div class="text-xs text-slate-500 mt-0.5">${t('stock')}: <b class="text-indigo-600">${sku.stock} ${sku.product.unit}</b></div>
           </div>
         `;
       }
@@ -2846,6 +2907,90 @@
       `;
       document.getElementById('stockQueryModal')?.classList.remove('hidden');
       safeCreateIcons();
+    }
+
+    function getOutOfStockTargets() {
+      const targets = [];
+      (state.products || []).forEach(p => {
+        const cat = p.category || '通用';
+        if (hasVariants(p)) {
+          const zeroVars = p.variants.filter(v => Number(v.stock || 0) <= 0);
+          const keepCount = p.variants.length - zeroVars.length;
+          zeroVars.forEach(v => {
+            targets.push({
+              type: 'variant',
+              productId: p.id,
+              variantId: v.id,
+              label: `[${cat}] ${p.name} · ${v.name || '-'}`,
+              note: keepCount > 0 ? '保留其他有库存规格' : '全部规格均无库存，母商品一并移除'
+            });
+          });
+        } else if (Number(p.stock || 0) <= 0) {
+          targets.push({
+            type: 'product',
+            productId: p.id,
+            variantId: '',
+            label: `[${cat}] ${p.name}`,
+            note: '单规格无库存'
+          });
+        }
+      });
+      return targets;
+    }
+
+    function openClearOutOfStockModal() {
+      if (currentRole !== 'admin') return;
+      const targets = getOutOfStockTargets();
+      const summaryEl = document.getElementById('clearOutOfStockSummary');
+      const listEl = document.getElementById('clearOutOfStockList');
+      const btnEl = document.getElementById('confirmClearOutOfStockBtn');
+      if (summaryEl) {
+        summaryEl.textContent = targets.length
+          ? `共检测到 ${targets.length} 项无库存商品 / 子规格将被删除`
+          : '太棒了，当前没有无库存的商品或子规格。';
+      }
+      if (listEl) {
+        listEl.innerHTML = targets.length ? targets.map(it => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${it.label}</div>
+              <div class="text-[10px] text-slate-400">${it.note}</div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">库存 0</span>
+          </div>
+        `).join('') : '';
+      }
+      if (btnEl) btnEl.disabled = !targets.length;
+      document.getElementById('clearOutOfStockModal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function confirmClearOutOfStock() {
+      if (currentRole !== 'admin') return;
+      const nextProducts = [];
+      let removedCount = 0;
+      (state.products || []).forEach(p => {
+        if (hasVariants(p)) {
+          const keptVars = p.variants.filter(v => Number(v.stock || 0) > 0);
+          removedCount += (p.variants.length - keptVars.length);
+          if (keptVars.length > 0) {
+            nextProducts.push({
+              ...p,
+              variants: keptVars,
+              stock: keptVars.reduce((s, v) => s + Number(v.stock || 0), 0)
+            });
+          }
+        } else if (Number(p.stock || 0) > 0) {
+          nextProducts.push(p);
+        } else {
+          removedCount += 1;
+        }
+      });
+      state.products = nextProducts;
+      saveState();
+      closeModal('clearOutOfStockModal');
+      refreshCurrentTab();
+      showToast(`已清理 ${removedCount} 项无库存商品/子规格`);
     }
 
     function openClearAllProductsConfirm() {
