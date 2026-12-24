@@ -605,9 +605,9 @@
             </div>
             <div class="space-y-3 pt-2 border-t border-slate-100">
               <h3 class="text-xs font-bold text-slate-700" data-i18n="rateRuleLabel">汇率换算（1 外币 = 多少 MMK）</h3>
-              <div class="flex items-center gap-2"><span class="text-xs font-bold w-20">1 CNY =</span><input id="rateCNY" type="number" step="0.01" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-right" /><span class="text-xs text-slate-500 w-10">MMK</span></div>
-              <div class="flex items-center gap-2"><span class="text-xs font-bold w-20">1 USD =</span><input id="rateUSD" type="number" step="0.01" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-right" /><span class="text-xs text-slate-500 w-10">MMK</span></div>
-              <div class="flex items-center gap-2"><span class="text-xs font-bold w-20">1 THB =</span><input id="rateTHB" type="number" step="0.01" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-right" /><span class="text-xs text-slate-500 w-10">MMK</span></div>
+              <div class="flex items-center gap-2 min-w-0"><span class="text-xs font-bold whitespace-nowrap shrink-0">1 CNY =</span><input id="rateCNY" type="number" step="0.01" class="flex-1 min-w-0 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-right" /><span class="text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">MMK</span></div>
+              <div class="flex items-center gap-2 min-w-0"><span class="text-xs font-bold whitespace-nowrap shrink-0">1 USD =</span><input id="rateUSD" type="number" step="0.01" class="flex-1 min-w-0 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-right" /><span class="text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">MMK</span></div>
+              <div class="flex items-center gap-2 min-w-0"><span class="text-xs font-bold whitespace-nowrap shrink-0">1 THB =</span><input id="rateTHB" type="number" step="0.01" class="flex-1 min-w-0 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-right" /><span class="text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">MMK</span></div>
             </div>
             <button type="button" onclick="saveRates()" class="w-full py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow" data-i18n="save">保存设置</button>
           </div>
@@ -1933,8 +1933,9 @@
               ${hasVariants(p) ? `<span class="absolute bottom-1.5 left-1.5 text-[9px] px-1.5 py-0.5 rounded-md font-bold bg-indigo-600/90 text-white">${p.variants.length} ${t('subSkuCount')}</span>` : ''}
             </div>
             <div>
-              <div class="text-xs font-bold text-slate-800 line-clamp-2 leading-tight min-h-[30px]">${p.name}</div>
-              <div class="text-xs font-extrabold text-indigo-600 mt-1">${getPriceRangeText(p, base)}</div>
+              <div class="text-xs font-bold text-slate-900 line-clamp-2 leading-tight min-h-[30px]">${p.name}</div>
+              ${hasVariants(p) ? `<div class="flex flex-wrap gap-1 mt-1">${p.variants.map(v => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold leading-tight">${v.name}</span>`).join('')}</div>` : ''}
+              <div class="text-xs font-extrabold text-indigo-600 mt-1.5">${getPriceRangeText(p, base)}</div>
             </div>
           </div>
         `;
