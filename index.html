@@ -235,18 +235,24 @@
               <span id="dashDateBadge" class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full"></span>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-              <div class="bg-white/10 rounded-xl p-3">
-                <div class="text-[11px] text-indigo-100" data-i18n="todaySales">今日销售额</div>
+              <button type="button" onclick="openTodayOrdersModal()" class="bg-white/10 hover:bg-white/20 rounded-xl p-3 text-left transition cursor-pointer">
+                <div class="text-[11px] text-indigo-100 flex items-center justify-between">
+                  <span data-i18n="todaySales">今日销售额</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-80"></i>
+                </div>
                 <div id="dashTodaySales" class="text-base sm:text-lg font-extrabold mt-0.5 break-all">0</div>
-              </div>
+              </button>
               <div class="bg-white/10 rounded-xl p-3 admin-only">
                 <div class="text-[11px] text-emerald-200" data-i18n="todayProfit">今日毛利润</div>
                 <div id="dashTodayProfit" class="text-base sm:text-lg font-extrabold text-emerald-300 mt-0.5 break-all">0</div>
               </div>
-              <div class="bg-white/10 rounded-xl p-3">
-                <div class="text-[11px] text-indigo-100" data-i18n="todayOrders">今日销售单</div>
+              <button type="button" onclick="openTodayOrdersModal()" class="bg-white/10 hover:bg-white/20 rounded-xl p-3 text-left transition cursor-pointer">
+                <div class="text-[11px] text-indigo-100 flex items-center justify-between">
+                  <span data-i18n="todayOrders">今日销售单</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-80"></i>
+                </div>
                 <div id="dashTodayOrders" class="text-base sm:text-lg font-extrabold mt-0.5">0</div>
-              </div>
+              </button>
               <div class="bg-white/10 rounded-xl p-3">
                 <div class="text-[11px] text-amber-200" data-i18n="lowStockAlerts">低库存预警</div>
                 <div id="dashLowStockCount" class="text-base sm:text-lg font-extrabold text-amber-300 mt-0.5">0</div>
@@ -493,6 +499,10 @@
               <input id="productSearchInput" type="text" oninput="renderProductsList()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称、子规格或条码..."
                 class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
+            <button type="button" onclick="openScanner('stockQuery')" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+              <i data-lucide="scan-search" class="w-4 h-4"></i>
+              <span data-i18n="scanQueryStock">扫码查库存</span>
+            </button>
             <button type="button" onclick="openProductModal('')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span data-i18n="addProduct">新增商品</span>
@@ -628,7 +638,10 @@
                   <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
                 </label>
               </div>
-              <button type="button" onclick="openResetConfirm()" class="w-full py-2 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-xs font-bold" data-i18n="resetDemo">重置示例数据</button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="openResetConfirm()" class="w-full py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-xs font-bold" data-i18n="resetDemo">重置示例数据</button>
+                <button type="button" onclick="openClearAllProductsConfirm()" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm" data-i18n="clearAllProductsBtn">一键清空所有商品（含图片）</button>
+              </div>
             </div>
           </div>
         </section>
@@ -866,6 +879,57 @@
     </div>
   </div>
 
+  <!-- ==================== 弹窗：今日销售单明细 ==================== -->
+  <div id="todayOrdersModal" class="hidden fixed inset-0 z-[75] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[88vh] flex flex-col space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="receipt-text" class="w-4 h-4 text-indigo-600"></i>
+            <span data-i18n="todayOrdersModalTitle">今日销售订单明细</span>
+          </h3>
+          <p id="todayOrdersModalSub" class="text-[11px] text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('todayOrdersModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="todayOrdersModalList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+      <button type="button" onclick="closeModal('todayOrdersModal')" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold shrink-0" data-i18n="close">关闭</button>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：扫码查库存结果 ==================== -->
+  <div id="stockQueryModal" class="hidden fixed inset-0 z-[78] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[88vh] flex flex-col space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="package-search" class="w-4 h-4 text-emerald-600"></i>
+          <span data-i18n="stockQueryTitle">商品库存查询结果</span>
+        </h3>
+        <button type="button" onclick="closeModal('stockQueryModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="stockQueryBody" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <button type="button" onclick="closeModal('stockQueryModal'); openScanner('stockQuery');" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold" data-i18n="continueScanQuery">继续扫码查询</button>
+        <button type="button" onclick="closeModal('stockQueryModal')" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：清空所有商品确认 ==================== -->
+  <div id="clearAllProductsModal" class="hidden fixed inset-0 z-[85] bg-black/65 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-sm font-extrabold text-slate-900" data-i18n="clearAllProductsConfirmTitle">确认清空所有商品数据？</h3>
+      <p class="text-xs text-slate-500 leading-relaxed" data-i18n="clearAllProductsConfirmDesc">确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('clearAllProductsModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" data-i18n="cancel">取消</button>
+        <button type="button" onclick="confirmClearAllProducts()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold" data-i18n="confirmClear">确认清空</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 58mm 热敏打印容器 -->
   <div id="receiptPrintArea" class="hidden"></div>
 
@@ -951,7 +1015,9 @@
         variantsTitle: '子商品 / 规格（如 500ml、300ml）',
         variantsHint: '添加后各规格独立算库存、售价与条码；留空则按单规格处理',
         addVariant: '加子规格', pickVariantHint: '请选择要加入购物车的子商品',
-        subSkuCount: '个子规格'
+        subSkuCount: '个子规格',
+        todayOrdersModalTitle: '今日销售订单明细', todayOrdersEmpty: '今日暂无销售订单',
+        scanQueryStock: '扫码查库存', stockQueryTitle: '商品库存查询结果', continueScanQuery: '继续扫码查询', clearAllProductsBtn: '一键清空所有商品（含图片）', clearAllProductsConfirmTitle: '确认清空所有商品数据？', clearAllProductsConfirmDesc: '确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。', confirmClear: '确认清空', clearedAllProductsMsg: '已清空所有商品及图片数据'
       },
       my: {
         selectRole: 'အကောင့်အမျိုးအစား ရွေးပါ', roleAdmin: 'မန်နေဂျာ', roleAdminDesc: 'အပြည့်အဝ လုပ်ပိုင်ခွင့် / အမြတ်စာရင်း',
@@ -1013,7 +1079,9 @@
         variantsTitle: 'ပစ္စည်းခွဲ / အရွယ်အစား (500ml, 300ml)',
         variantsHint: 'တစ်ခုချင်းစီ လက်ကျန်၊ ဈေးနှုန်းနှင့် ဘားကုဒ် သီးခြားသတ်မှတ်နိုင်သည်',
         addVariant: 'အမျိုးအစားခွဲ ထည့်', pickVariantHint: 'ဈေးခြင်းထဲထည့်မည့် အမျိုးအစားခွဲကို ရွေးပါ',
-        subSkuCount: 'မျိုးခွဲ'
+        subSkuCount: 'မျိုးခွဲ',
+        todayOrdersModalTitle: 'ယနေ့ အရောင်းဘောင်ချာ အသေးစိတ်', todayOrdersEmpty: 'ယနေ့ အရောင်းဘောင်ချာ မရှိသေးပါ',
+        scanQueryStock: 'လက်ကျန် စကင်စစ်', stockQueryTitle: 'ပစ္စည်းလက်ကျန် စစ်ဆေးမှုရလဒ်', continueScanQuery: 'ဆက်လက်စကင်စစ်', clearAllProductsBtn: 'ပစ္စည်းအားလုံး ဖျက်မည် (ပုံအပါ)', clearAllProductsConfirmTitle: 'ပစ္စည်းဒေတာအားလုံး ဖျက်ရန် သေချာပါသလား?', clearAllProductsConfirmDesc: 'ပစ္စည်းများ၊ အမျိုးအစားခွဲများနှင့် ပုံများအားလုံး ပျက်သွားပါမည်။ ပြန်ယူ၍မရနိုင်ပါ။', confirmClear: 'သေချာသည် ဖျက်မည်', clearedAllProductsMsg: 'ပစ္စည်းနှင့် ပုံများအားလုံး ဖျက်ပြီးပါပြီ'
       }
     };
 
@@ -1679,6 +1747,58 @@
           </div>
         </div>
       `).join('') : `<div class="text-center text-xs text-slate-400 py-4">${t('noData')}</div>`;
+    }
+
+    function openTodayOrdersModal() {
+      const base = state.settings.baseCurrency;
+      const list = state.records
+        .filter(r => (r.type === 'SALE' || r.type === 'RETURN') && isInRange(r.time, 'today'))
+        .sort((a, b) => new Date(b.time) - new Date(a.time));
+
+      const saleCount = list.filter(r => r.type === 'SALE').length;
+      const retCount = list.filter(r => r.type === 'RETURN').length;
+      const subEl = document.getElementById('todayOrdersModalSub');
+      if (subEl) {
+        subEl.textContent = `${new Date().toLocaleDateString()} · ${t('typeSale')} ${saleCount}` + (retCount ? ` · ${t('typeReturn')} ${retCount}` : '');
+      }
+
+      const box = document.getElementById('todayOrdersModalList');
+      if (box) {
+        box.innerHTML = list.length ? list.map(r => {
+          const isSale = r.type === 'SALE';
+          const badgeCls = isSale ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700';
+          const badgeTxt = isSale ? t('typeSale') : t('typeReturn');
+          const amtCls = isSale ? 'text-emerald-600' : 'text-rose-600';
+          const itemsHtml = (r.items || []).map(it => `
+            <div class="flex items-center justify-between text-[11px] text-slate-600 py-0.5">
+              <span class="truncate pr-2">${it.name} × ${it.qty}</span>
+              <span class="shrink-0 font-semibold">${fmtMoney(mmkToCurr((it.unitPriceMMK || 0) * (it.qty || 0), r.currency || base), r.currency || base)}</span>
+            </div>
+          `).join('');
+          return `
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeCls}">${badgeTxt}</span>
+                  <span class="text-[10px] text-slate-400 font-mono">${r.id}</span>
+                </div>
+                <span class="text-[10px] text-slate-400">${new Date(r.time).toLocaleTimeString()}</span>
+              </div>
+              <div class="divide-y divide-slate-200/60 border-y border-slate-200/60 py-1">${itemsHtml}</div>
+              <div class="flex items-center justify-between pt-0.5">
+                <span class="text-[10px] text-slate-500">${getPayName(r.paymentMethod)} · ${r.operator === 'admin' ? t('roleAdmin') : t('roleStaff')}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold ${amtCls}">${isSale ? '+' : '-'}${fmtMoney(r.totalAmount, r.currency)}</span>
+                  ${isSale ? `<button type="button" onclick="printReceiptById('${r.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10px] font-bold">${t('printReceipt')}</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="text-center text-xs text-slate-400 py-10">${t('todayOrdersEmpty')}</div>`;
+      }
+
+      document.getElementById('todayOrdersModal')?.classList.remove('hidden');
+      safeCreateIcons();
     }
 
     // ==================== 6. 收银台 POS ====================
@@ -2411,6 +2531,7 @@
       const hit = findProductByBarcode(code);
       if (!hit) { showToast(`${t('notFoundBarcode')}: ${code}`); return; }
       const pid = hit.product.id, vid = hit.variant ? hit.variant.id : '';
+      if (scannerContext === 'stockQuery') { showStockQueryModal(hit.product, hit.variant); return; }
       if (scannerContext === 'pos') { switchTab('pos'); addToCart(pid, vid); }
       else if (scannerContext === 'purchase') {
         switchTab('purchase');
@@ -2520,6 +2641,86 @@
       };
       r.readAsText(f);
     }
+    function showStockQueryModal(p, matchedVariant) {
+      const base = state.settings.baseCurrency;
+      const body = document.getElementById('stockQueryBody');
+      if (!body || !p) return;
+
+      const totalStock = getTotalStock(p);
+      let detailHtml = '';
+      if (hasVariants(p)) {
+        detailHtml = `
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold text-slate-500">${t('variantsTitle')} (${p.variants.length})</div>
+            ${p.variants.map(v => {
+              const isHit = matchedVariant && matchedVariant.id === v.id;
+              const low = Number(v.stock || 0) <= Number(v.alert ?? p.alert ?? 5);
+              return `
+                <div class="rounded-xl p-3 border ${isHit ? 'bg-emerald-50/70 border-emerald-400 ring-1 ring-emerald-300' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                      <span>${v.name || '-'}</span>
+                      ${isHit ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px]">当前扫码</span>' : ''}
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">${t('barcode')}: ${v.barcode || '-'}</div>
+                    <div class="text-xs font-extrabold text-indigo-600 mt-1">${t('price')}: ${fmtMoney(mmkToCurr(v.price, base), base)}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="inline-block px-2.5 py-1 rounded-xl text-xs font-extrabold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t('stock')} ${v.stock}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const low = Number(p.stock || 0) <= Number(p.alert ?? 5);
+        detailHtml = `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">${t('barcode')}</span>
+              <span class="font-mono font-bold text-slate-800">${p.barcode || '-'}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">${t('price')}</span>
+              <span class="font-extrabold text-indigo-600">${fmtMoney(mmkToCurr(p.price, base), base)}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">${t('stock')}</span>
+              <span class="px-2.5 py-0.5 rounded-lg font-extrabold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${p.stock} ${p.unit || ''}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+          <img src="${getProdImg(p)}" class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shrink-0" alt="${p.name}" />
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-slate-900">${p.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${p.category || '通用'} · ${t('stock')}总计: <b class="text-slate-700">${totalStock}</b></div>
+          </div>
+        </div>
+        ${detailHtml}
+      `;
+      document.getElementById('stockQueryModal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function openClearAllProductsConfirm() {
+      document.getElementById('clearAllProductsModal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function confirmClearAllProducts() {
+      state.products = [];
+      cart = [];
+      saveState();
+      closeModal('clearAllProductsModal');
+      refreshCurrentTab();
+      showToast(t('clearedAllProductsMsg'));
+    }
+
     function openResetConfirm() { document.getElementById('resetConfirmModal').classList.remove('hidden'); }
     function confirmResetDemo() { state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); closeModal('resetConfirmModal'); refreshCurrentTab(); showToast(t('savedSuccess')); }
 
