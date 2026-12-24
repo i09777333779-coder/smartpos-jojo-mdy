@@ -227,6 +227,23 @@
 
         <!-- 视图1：首页 -->
         <section id="tab-dashboard" class="tab-panel space-y-4 max-w-6xl">
+          <!-- 快捷切换身份（免退出直接切换管理员 / 普通员工） -->
+          <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-600 pl-1">
+              <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i>
+              <span data-i18n="quickSwitchRole">快捷切换身份</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="dashSwitchAdminBtn" onclick="openQuickRoleSwitch('admin')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span data-i18n="roleAdmin">管理员</span>
+              </button>
+              <button type="button" id="dashSwitchStaffBtn" onclick="openQuickRoleSwitch('staff')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition">
+                <i data-lucide="user-round" class="w-3.5 h-3.5"></i>
+                <span data-i18n="roleStaff">普通员工</span>
+              </button>
+            </div>
+          </div>
           <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-blue-700 rounded-2xl p-4 sm:p-5 text-white shadow-lg">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-semibold text-indigo-100 flex items-center gap-1.5">
@@ -935,6 +952,27 @@
     </div>
   </div>
 
+  <!-- ==================== 弹窗：首页快捷切换身份登录 ==================== -->
+  <div id="quickRoleSwitchModal" class="hidden fixed inset-0 z-[88] bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="quickSwitchModalTitle" class="text-sm font-extrabold text-slate-900">切换身份</h3>
+        <button type="button" onclick="closeModal('quickRoleSwitchModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="enterRolePwd">请输入该身份的登录密码</label>
+        <input id="quickSwitchPwdInput" type="password" inputmode="numeric" placeholder="••••••"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmQuickRoleSwitch(); }"
+          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="quickSwitchErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5 text-center"></p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('quickRoleSwitchModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" data-i18n="cancel">取消</button>
+        <button type="button" onclick="confirmQuickRoleSwitch()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold" data-i18n="confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 58mm 热敏打印容器 -->
   <div id="receiptPrintArea" class="hidden"></div>
 
@@ -1022,7 +1060,8 @@
         addVariant: '加子规格', pickVariantHint: '请选择要加入购物车的子商品',
         subSkuCount: '个子规格',
         todayOrdersModalTitle: '今日销售订单明细', todayOrdersEmpty: '今日暂无销售订单',
-        scanQueryStock: '扫码查库存', stockQueryTitle: '商品库存查询结果', continueScanQuery: '继续扫码查询', clearAllProductsBtn: '一键清空所有商品（含图片）', clearAllProductsConfirmTitle: '确认清空所有商品数据？', clearAllProductsConfirmDesc: '确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。', confirmClear: '确认清空', clearedAllProductsMsg: '已清空所有商品及图片数据', alsoClearRecordsLabel: '同时清空所有交易流水（首页今日销售、毛利、订单明细与报表将一并归零）', clearedAllProductsAndRecordsMsg: '已清空所有商品、图片及交易流水'
+        scanQueryStock: '扫码查库存', stockQueryTitle: '商品库存查询结果', continueScanQuery: '继续扫码查询', clearAllProductsBtn: '一键清空所有商品（含图片）', clearAllProductsConfirmTitle: '确认清空所有商品数据？', clearAllProductsConfirmDesc: '确定要删除全部商品、子规格及其图片吗？清空后无法撤销，建议先点击「导出 JSON」备份。', confirmClear: '确认清空', clearedAllProductsMsg: '已清空所有商品及图片数据', alsoClearRecordsLabel: '同时清空所有交易流水（首页今日销售、毛利、订单明细与报表将一并归零）', clearedAllProductsAndRecordsMsg: '已清空所有商品、图片及交易流水',
+        quickSwitchRole: '快捷切换身份', enterRolePwd: '请输入该身份的登录密码', switchedRoleMsg: '已切换为'
       },
       my: {
         selectRole: 'အကောင့်အမျိုးအစား ရွေးပါ', roleAdmin: 'မန်နေဂျာ', roleAdminDesc: 'အပြည့်အဝ လုပ်ပိုင်ခွင့် / အမြတ်စာရင်း',
@@ -1086,7 +1125,8 @@
         addVariant: 'အမျိုးအစားခွဲ ထည့်', pickVariantHint: 'ဈေးခြင်းထဲထည့်မည့် အမျိုးအစားခွဲကို ရွေးပါ',
         subSkuCount: 'မျိုးခွဲ',
         todayOrdersModalTitle: 'ယနေ့ အရောင်းဘောင်ချာ အသေးစိတ်', todayOrdersEmpty: 'ယနေ့ အရောင်းဘောင်ချာ မရှိသေးပါ',
-        scanQueryStock: 'လက်ကျန် စကင်စစ်', stockQueryTitle: 'ပစ္စည်းလက်ကျန် စစ်ဆေးမှုရလဒ်', continueScanQuery: 'ဆက်လက်စကင်စစ်', clearAllProductsBtn: 'ပစ္စည်းအားလုံး ဖျက်မည် (ပုံအပါ)', clearAllProductsConfirmTitle: 'ပစ္စည်းဒေတာအားလုံး ဖျက်ရန် သေချာပါသလား?', clearAllProductsConfirmDesc: 'ပစ္စည်းများ၊ အမျိုးအစားခွဲများနှင့် ပုံများအားလုံး ပျက်သွားပါမည်။ ပြန်ယူ၍မရနိုင်ပါ။', confirmClear: 'သေချာသည် ဖျက်မည်', clearedAllProductsMsg: 'ပစ္စည်းနှင့် ပုံများအားလုံး ဖျက်ပြီးပါပြီ', alsoClearRecordsLabel: 'အရောင်း/အဝယ်/ပြန်အပ် မှတ်တမ်းအားလုံးပါ တစ်ပါတည်း ဖျက်မည် (ပင်မစာမျက်နှာ ယနေ့စာရင်းပါ 0 ဖြစ်သွားမည်)', clearedAllProductsAndRecordsMsg: 'ပစ္စည်း၊ ပုံများနှင့် အရောင်းမှတ်တမ်းအားလုံး ဖျက်ပြီးပါပြီ'
+        scanQueryStock: 'လက်ကျန် စကင်စစ်', stockQueryTitle: 'ပစ္စည်းလက်ကျန် စစ်ဆေးမှုရလဒ်', continueScanQuery: 'ဆက်လက်စကင်စစ်', clearAllProductsBtn: 'ပစ္စည်းအားလုံး ဖျက်မည် (ပုံအပါ)', clearAllProductsConfirmTitle: 'ပစ္စည်းဒေတာအားလုံး ဖျက်ရန် သေချာပါသလား?', clearAllProductsConfirmDesc: 'ပစ္စည်းများ၊ အမျိုးအစားခွဲများနှင့် ပုံများအားလုံး ပျက်သွားပါမည်။ ပြန်ယူ၍မရနိုင်ပါ။', confirmClear: 'သေချာသည် ဖျက်မည်', clearedAllProductsMsg: 'ပစ္စည်းနှင့် ပုံများအားလုံး ဖျက်ပြီးပါပြီ', alsoClearRecordsLabel: 'အရောင်း/အဝယ်/ပြန်အပ် မှတ်တမ်းအားလုံးပါ တစ်ပါတည်း ဖျက်မည် (ပင်မစာမျက်နှာ ယနေ့စာရင်းပါ 0 ဖြစ်သွားမည်)', clearedAllProductsAndRecordsMsg: 'ပစ္စည်း၊ ပုံများနှင့် အရောင်းမှတ်တမ်းအားလုံး ဖျက်ပြီးပါပြီ',
+        quickSwitchRole: 'အကောင့်အမြန်ပြောင်းရန်', enterRolePwd: 'စကားဝှက် ရိုက်ထည့်ပါ', switchedRoleMsg: 'ပြောင်းလဲပြီးပါပြီ'
       }
     };
 
@@ -1627,8 +1667,52 @@
       document.getElementById('sidebarBaseCurrLabel').textContent = state.settings.baseCurrency;
       document.getElementById('headerCurrencyQuickSelect').value = state.settings.baseCurrency;
       applyLanguage();
+      updateDashRoleButtons();
       switchTab('dashboard');
       safeCreateIcons();
+    }
+
+    let pendingSwitchRole = null;
+
+    function updateDashRoleButtons() {
+      const aBtn = document.getElementById('dashSwitchAdminBtn');
+      const sBtn = document.getElementById('dashSwitchStaffBtn');
+      if (!aBtn || !sBtn) return;
+      const activeCls = 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-indigo-600 bg-indigo-600 text-white shadow-sm transition';
+      const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition';
+      aBtn.className = currentRole === 'admin' ? activeCls : idleCls;
+      sBtn.className = currentRole === 'staff' ? activeCls : idleCls;
+    }
+
+    function openQuickRoleSwitch(targetRole) {
+      if (targetRole === currentRole) return;
+      pendingSwitchRole = targetRole;
+      const titleEl = document.getElementById('quickSwitchModalTitle');
+      const pwdEl = document.getElementById('quickSwitchPwdInput');
+      const errEl = document.getElementById('quickSwitchErrorMsg');
+      if (titleEl) titleEl.textContent = `${t('quickSwitchRole')} · ${targetRole === 'admin' ? t('roleAdmin') : t('roleStaff')}`;
+      if (pwdEl) pwdEl.value = '';
+      if (errEl) errEl.classList.add('hidden');
+      document.getElementById('quickRoleSwitchModal')?.classList.remove('hidden');
+      setTimeout(() => pwdEl?.focus(), 60);
+      safeCreateIcons();
+    }
+
+    function confirmQuickRoleSwitch() {
+      if (!pendingSwitchRole) return;
+      const pwd = (document.getElementById('quickSwitchPwdInput')?.value || '').trim();
+      const errEl = document.getElementById('quickSwitchErrorMsg');
+      const expected = pendingSwitchRole === 'admin' ? (state.settings.adminPwd || '888888') : (state.settings.staffPwd || '123456');
+      if (pwd !== expected) {
+        if (errEl) { errEl.textContent = t('pwdError'); errEl.classList.remove('hidden'); }
+        return;
+      }
+      const nextRole = pendingSwitchRole;
+      pendingSwitchRole = null;
+      closeModal('quickRoleSwitchModal');
+      try { sessionStorage.setItem(SESSION_ROLE_KEY, nextRole); } catch (e) {}
+      applyRoleSessionUI(nextRole);
+      showToast(`${t('switchedRoleMsg')}: ${nextRole === 'admin' ? t('roleAdmin') : t('roleStaff')}`);
     }
 
     function handleLogin() {
