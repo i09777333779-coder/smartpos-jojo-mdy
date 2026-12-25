@@ -229,7 +229,7 @@
     </aside>
 
     <!-- 右侧主内容区 -->
-    <div class="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
+    <div class="flex-1 min-w-0 flex flex-col h-[100dvh] h-screen overflow-hidden">
       <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 py-3 flex items-center justify-between shrink-0 z-20">
         <div class="min-w-0">
           <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">SmartPOS · 首页</h1>
@@ -256,7 +256,7 @@
         </div>
       </header>
 
-      <main class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
+      <main id="mainScrollArea" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
 
         <!-- 视图1：首页 -->
         <section id="tab-dashboard" class="tab-panel space-y-4 max-w-6xl">
@@ -376,45 +376,51 @@
         </section>
 
         <!-- 视图2：收银台 POS -->
-        <section id="tab-pos" class="tab-panel hidden max-w-7xl">
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-            <div class="lg:col-span-2 space-y-3">
-              <div class="flex gap-2">
-                <div class="flex-1 relative">
-                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                  <input id="posSearchInput" type="text" oninput="renderPosProducts()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称、规格或条码..."
-                    class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <section id="tab-pos" class="tab-panel hidden max-w-7xl h-full flex flex-col lg:block overflow-hidden lg:overflow-visible">
+          <div class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-3 gap-2.5 lg:gap-4 h-full">
+            <!-- 左侧商品区：顶部搜索分类固定，仅商品列表独立滚动 -->
+            <div class="flex-1 min-h-0 flex flex-col lg:col-span-2 lg:h-full">
+              <div class="shrink-0 space-y-2 pb-2">
+                <div class="flex gap-2">
+                  <div class="flex-1 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="posSearchInput" type="text" oninput="renderPosProducts()" data-i18n-placeholder="searchProductPlaceholder" placeholder="搜索商品名称、规格或条码..."
+                      class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <button type="button" onclick="openScanner('pos')" class="px-3.5 py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+                    <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                    <span data-i18n="scan">扫码</span>
+                  </button>
                 </div>
-                <button type="button" onclick="openScanner('pos')" class="px-3.5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
-                  <i data-lucide="scan-barcode" class="w-4 h-4"></i>
-                  <span data-i18n="scan">扫码</span>
-                </button>
+                <div id="posCategoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
               </div>
-              <div id="posCategoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-              <div id="posProductList" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3"></div>
+              <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-0.5 pb-2" style="-webkit-overflow-scrolling: touch;">
+                <div id="posProductList" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-2.5"></div>
+              </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 lg:sticky lg:top-0">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+            <!-- 底部当前购物车：手机端固定在底部，桌面端右侧粘性卡片 -->
+            <div class="shrink-0 bg-white rounded-2xl shadow-sm border border-slate-200 p-2.5 sm:p-4 space-y-2 sm:space-y-3 lg:h-full lg:flex lg:flex-col">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-1.5 sm:pb-2.5 shrink-0">
+                <h2 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                   <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600"></i>
                   <span data-i18n="cartTitle">当前购物车</span>
                   <span id="cartHeaderCount" class="ml-1 px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full text-[11px] font-bold">0</span>
                 </h2>
                 <button type="button" onclick="clearCart()" class="text-[11px] font-semibold text-rose-500 hover:text-rose-600" data-i18n="clearCart">清空</button>
               </div>
-              <div id="posCartItemsList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
-              <div class="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-100">
+              <div id="posCartItemsList" class="space-y-1.5 max-h-[110px] sm:max-h-[160px] lg:max-h-none lg:flex-1 overflow-y-auto pr-1"></div>
+              <div class="bg-slate-50 rounded-xl p-2 sm:p-3 space-y-1.5 border border-slate-100 shrink-0">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-600" data-i18n="currency">币种</span>
-                  <span id="posCartCurrLabel" class="text-xs font-bold text-indigo-600">MMK</span>
+                  <span class="text-[11px] sm:text-xs font-semibold text-slate-600" data-i18n="currency">币种</span>
+                  <span id="posCartCurrLabel" class="text-[11px] sm:text-xs font-bold text-indigo-600">MMK</span>
                 </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-200">
-                  <span class="text-sm font-bold text-slate-700" data-i18n="totalDue">应收总计</span>
-                  <span id="posCartTotalDisplay" class="text-lg font-extrabold text-indigo-600">0 MMK</span>
+                <div class="flex items-center justify-between pt-1.5 border-t border-slate-200">
+                  <span class="text-xs sm:text-sm font-bold text-slate-700" data-i18n="totalDue">应收总计</span>
+                  <span id="posCartTotalDisplay" class="text-base sm:text-lg font-extrabold text-indigo-600">0 MMK</span>
                 </div>
               </div>
-              <button type="button" onclick="openCheckoutModal()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/20 transition" data-i18n="goCheckout">
+              <button type="button" onclick="openCheckoutModal()" class="w-full py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition shrink-0" data-i18n="goCheckout">
                 去结账 / 选择支付方式
               </button>
             </div>
@@ -1970,6 +1976,16 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab)?.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('sidebar-item-active', b.getAttribute('data-tab') === tab));
+      const mainEl = document.getElementById('mainScrollArea');
+      if (mainEl) {
+        if (tab === 'pos') {
+          mainEl.classList.remove('overflow-y-auto', 'p-3', 'sm:p-5', 'space-y-4');
+          mainEl.classList.add('overflow-hidden', 'p-2.5', 'sm:p-4');
+        } else {
+          mainEl.classList.add('overflow-y-auto', 'p-3', 'sm:p-5', 'space-y-4');
+          mainEl.classList.remove('overflow-hidden', 'p-2.5', 'sm:p-4');
+        }
+      }
       applyStoreName(); refreshCurrentTab(); safeCreateIcons();
     }
 
@@ -2153,17 +2169,19 @@
         const totalStock = getTotalStock(p);
         const low = hasVariants(p) ? p.variants.some(v => v.stock <= (v.alert ?? p.alert ?? 5)) : p.stock <= p.alert;
         return `
-          <div onclick="onPosProductClick('${p.id}')" class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 hover:border-indigo-300 cursor-pointer flex flex-col justify-between transition">
-            <div class="relative w-full aspect-square rounded-xl product-thumb overflow-hidden mb-2 flex items-center justify-center">
+          <div onclick="onPosProductClick('${p.id}')" class="bg-white rounded-xl p-2 shadow-sm border border-slate-100 hover:border-indigo-300 cursor-pointer flex flex-col justify-between transition">
+            <div class="relative w-full h-20 sm:h-24 rounded-lg product-thumb overflow-hidden mb-1.5 flex items-center justify-center">
               <img src="${getProdImg(p)}" class="w-full h-full object-cover" alt="${p.name}" />
-              <span class="absolute top-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded-md font-bold shadow-sm ${low ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-700'}">${totalStock}</span>
-              ${hasVariants(p) ? `<span class="absolute bottom-1.5 left-1.5 text-[9px] px-1.5 py-0.5 rounded-md font-bold bg-indigo-600/90 text-white">${p.variants.length} ${t('subSkuCount')}</span>` : ''}
+              <span class="absolute top-1 right-1 text-[10px] px-1.5 py-0.5 rounded font-bold shadow-sm ${low ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-700'}">${totalStock}</span>
+              ${hasVariants(p) ? `<span class="absolute bottom-1 left-1 text-[9px] px-1.5 py-0.5 rounded font-bold bg-indigo-600/90 text-white">${p.variants.length} ${t('subSkuCount')}</span>` : ''}
             </div>
             <div>
-              <div class="text-xs font-bold text-slate-900 line-clamp-2 leading-tight min-h-[30px]">${p.name}</div>
-              ${p.category ? `<div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold leading-tight">${p.category}</span></div>` : ''}
-              ${hasVariants(p) ? (() => { const inStockVars = p.variants.filter(v => Number(v.stock || 0) > 0); return inStockVars.length ? `<div class="flex flex-wrap gap-1 mt-1">${inStockVars.map(v => `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold leading-tight">${v.name}</span>`).join('')}</div>` : ''; })() : ''}
-              <div class="text-xs font-extrabold text-indigo-600 mt-1.5">${getPriceRangeText(p, base)}</div>
+              <div class="text-[11px] font-bold text-slate-900 truncate leading-tight">${p.name}</div>
+              <div class="flex flex-wrap items-center gap-1 mt-1">
+                ${p.category ? `<span class="inline-block px-1 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-bold leading-none">${p.category}</span>` : ''}
+                ${hasVariants(p) ? (() => { const inStockVars = p.variants.filter(v => Number(v.stock || 0) > 0); return inStockVars.map(v => `<span class="px-1 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[9px] font-bold leading-none">${v.name}</span>`).join(''); })() : ''}
+              </div>
+              <div class="text-xs font-extrabold text-indigo-600 mt-1 leading-tight">${getPriceRangeText(p, base)}</div>
             </div>
           </div>
         `;
