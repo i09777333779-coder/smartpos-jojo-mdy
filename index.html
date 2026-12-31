@@ -101,6 +101,15 @@
       text-align: center;
       padding: 2px;
     }
+    #checkoutDiscountInput::-webkit-outer-spin-button,
+    #checkoutDiscountInput::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #checkoutDiscountInput {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased overflow-x-hidden">
@@ -861,6 +870,13 @@
           <div id="checkoutCurrencyBtns" class="flex gap-1.5"></div>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <span class="text-xs font-bold text-slate-600" data-i18n="discountLabel">Discount / 折扣立减</span>
+          <div class="flex items-center gap-1.5">
+            <input id="checkoutDiscountInput" type="number" min="0" step="0.01" value="" placeholder="0" oninput="onCheckoutDiscountChange()" class="w-24 px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-extrabold text-right text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <span id="checkoutDiscountCurr" class="text-[11px] font-bold text-slate-500">MMK</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
           <span class="text-sm font-bold text-slate-700" data-i18n="totalDue">应付总额</span>
           <span id="checkoutTotalDisplay" class="text-xl font-extrabold text-indigo-600">0 MMK</span>
         </div>
@@ -1177,7 +1193,7 @@
         category: '分类', unit: '单位', costMMK: '进价 (MMK)', priceMMK: '售价 (MMK) *',
         alertLine: '低库存预警线', lockedForStaff: '已锁定',
         staffEditNotice: '普通员工权限：不可修改库存与进价。如需调整库存，请通过「采购入库」功能或联系管理员。',
-        delete: '删除', checkoutTitle: '收银结账', qrSupported: '支持展示收款码', showQr: '展示收款码',
+        delete: '删除', checkoutTitle: '收银结账', discountLabel: 'Discount / 折扣立减', qrSupported: '支持展示收款码', showQr: '展示收款码',
         confirmCheckout: '确认收款并出库', scannerTitle: '条码扫描器（摄像头 / 扫码枪）', scannerHint: '对准条码自动识别，或使用蓝牙扫码枪/手动输入',
         confirm: '确认', mockScanLabel: '快速模拟扫码：', qrMissingHint: '暂未上传该方式收款码，请前往设置上传',
         close: '关闭', cancel: '取消', resetConfirmTitle: '确认重置数据？', resetConfirmDesc: '将恢复为初始示例商品、图片与流水记录。',
@@ -1246,7 +1262,7 @@
         category: 'အမျိုးအစား', unit: 'ယူနစ်', costMMK: 'ဝယ်ဈေး (MMK)', priceMMK: 'ရောင်းဈေး (MMK) *',
         alertLine: 'လက်ကျန်သတိပေးနှုန်း', lockedForStaff: 'ပြင်၍မရ',
         staffEditNotice: 'ဝန်ထမ်းခွင့်ပြုချက်: လက်ကျန်နှင့် ဝယ်ဈေးကို ပြင်ဆင်၍မရပါ။',
-        delete: 'ဖျက်မည်', checkoutTitle: 'ငွေရှင်းကောင်တာ', qrSupported: 'QR ကုဒ်ပြနိုင်သည်', showQr: 'QR ကုဒ်ပြပါ',
+        delete: 'ဖျက်မည်', checkoutTitle: 'ငွေရှင်းကောင်တာ', discountLabel: 'Discount / လျှော့ဈေး', qrSupported: 'QR ကုဒ်ပြနိုင်သည်', showQr: 'QR ကုဒ်ပြပါ',
         confirmCheckout: 'ငွေလက်ခံပြီး ထုတ်ပေးမည်', scannerTitle: 'ဘားကုဒ် စကင်နာ', scannerHint: 'ကင်မရာဖြင့် ဖတ်ပါ သို့မဟုတ် Scanner ဖြင့် ဖတ်ပါ',
         confirm: 'အတည်ပြု', mockScanLabel: 'နမူနာ ဘားကုဒ်:', qrMissingHint: 'QR ကုဒ် မတင်ရသေးပါ',
         close: 'ပိတ်မည်', cancel: 'ပယ်ဖျက်', resetConfirmTitle: 'ဒေတာပြန်စမလား?', resetConfirmDesc: 'နမူနာဒေတာများသို့ ပြန်လည်ရောက်ရှိသွားမည်။',
@@ -1413,6 +1429,7 @@
     let cart = [];
     let selectedCurrency = state.settings.baseCurrency || 'MMK';
     let selectedPayment = 'cash';
+    let checkoutDiscountCurr = 0;
     let scannerContext = 'pos';
     let videoStream = null;
     let editingImageData = PRESET_IMAGES.default;
@@ -2272,8 +2289,24 @@
     function openCheckoutModal() {
       if (!cart.length) { showToast(t('cartEmpty')); return; }
       selectedCurrency = state.settings.baseCurrency;
+      checkoutDiscountCurr = 0;
+      const dInput = document.getElementById('checkoutDiscountInput');
+      if (dInput) dInput.value = '';
       renderCheckoutModal();
       document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function onCheckoutDiscountChange() {
+      const val = Number(document.getElementById('checkoutDiscountInput')?.value) || 0;
+      checkoutDiscountCurr = Math.max(0, val);
+      const subtotalMMK = cart.reduce((s, i) => s + i.qty * i.unitPriceMMK, 0);
+      const subtotalCurr = mmkToCurr(subtotalMMK, selectedCurrency);
+      const finalCurr = Math.max(0, subtotalCurr - checkoutDiscountCurr);
+      const finalMMK = Math.max(0, subtotalMMK - currToMmk(checkoutDiscountCurr, selectedCurrency));
+      document.getElementById('checkoutTotalDisplay').textContent = fmtMoney(finalCurr, selectedCurrency);
+      document.getElementById('checkoutDiscountCurr').textContent = selectedCurrency;
+      // keep QR amount in sync if opened
+      window.__checkoutFinalMMK = finalMMK;
     }
 
     function renderCheckoutModal() {
@@ -2297,7 +2330,12 @@
       document.getElementById('checkoutCurrencyBtns').innerHTML = CURRENCIES.map(c => `
         <button type="button" onclick="selectedCurrency='${c}'; renderCheckoutModal()" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${selectedCurrency === c ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">${c}</button>
       `).join('');
-      document.getElementById('checkoutTotalDisplay').textContent = fmtMoney(mmkToCurr(totalMMK, selectedCurrency), selectedCurrency);
+      const dCurrEl = document.getElementById('checkoutDiscountCurr');
+      if (dCurrEl) dCurrEl.textContent = selectedCurrency;
+      const subtotalCurr = mmkToCurr(totalMMK, selectedCurrency);
+      const finalCurr = Math.max(0, subtotalCurr - checkoutDiscountCurr);
+      window.__checkoutFinalMMK = Math.max(0, totalMMK - currToMmk(checkoutDiscountCurr, selectedCurrency));
+      document.getElementById('checkoutTotalDisplay').textContent = fmtMoney(finalCurr, selectedCurrency);
       const payTotalsMMK = getTodayPaymentTotalsMMK();
       document.getElementById('checkoutPaymentBtns').innerHTML = getPayments().map(p => {
         const active = selectedPayment === p.id;
@@ -2316,7 +2354,8 @@
     }
 
     function showQrModal(payId) {
-      const totalMMK = cart.reduce((s, i) => s + i.qty * i.unitPriceMMK, 0);
+      const rawMMK = cart.reduce((s, i) => s + i.qty * i.unitPriceMMK, 0);
+      const totalMMK = Math.max(0, rawMMK - currToMmk(checkoutDiscountCurr, selectedCurrency));
       document.getElementById('qrModalTitle').textContent = `${getPayName(payId)} QR`;
       document.getElementById('qrModalAmount').textContent = fmtMoney(mmkToCurr(totalMMK, selectedCurrency), selectedCurrency);
       const data = state.settings.qrCodes[payId];
@@ -2342,6 +2381,7 @@
         <div style="font-size:9.5px;color:#333;margin-bottom:4px;">时间: ${new Date(record.time).toLocaleString()}</div>
         <div style="border-top:1px dashed #000;margin:4px 0;"></div>${itemsHtml}
         <div style="border-top:1px dashed #000;margin:4px 0;"></div>
+        ${Number(record.discount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;font-size:10px;color:#b91c1c;"><span>Discount</span><span>-${fmtMoney(record.discount, record.currency)}</span></div>` : ''}
         <div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px;"><span>合计</span><span>${fmtMoney(record.totalAmount, record.currency)}</span></div>
         <div style="font-size:9.5px;margin-top:2px;">支付: ${getPayName(record.paymentMethod)}</div>
         <div style="text-align:center;font-size:9.5px;margin-top:6px;">谢谢惠顾 / Thank you</div>
@@ -2353,18 +2393,21 @@
 
     function completeSale(shouldPrint) {
       if (!cart.length) return;
-      const totalMMK = cart.reduce((s, i) => s + i.qty * i.unitPriceMMK, 0);
+      const subtotalMMK = cart.reduce((s, i) => s + i.qty * i.unitPriceMMK, 0);
+      const discountMMK = Math.min(subtotalMMK, currToMmk(checkoutDiscountCurr, selectedCurrency));
+      const totalMMK = Math.max(0, subtotalMMK - discountMMK);
       const costMMK = cart.reduce((s, i) => s + i.qty * (i.unitCostMMK || 0), 0);
-      const totalCurr = mmkToCurr(totalMMK, selectedCurrency);
+      const totalCurr = Math.max(0, mmkToCurr(subtotalMMK, selectedCurrency) - checkoutDiscountCurr);
       cart.forEach(it => adjustSkuStock(it.productId, it.variantId || '', -it.qty));
       const rec = {
         id: 'sale_' + Date.now(), type: 'SALE', time: new Date().toISOString(),
         currency: selectedCurrency, totalAmount: totalCurr,
+        discount: checkoutDiscountCurr, discountMMK: discountMMK,
         amountInMMK: totalMMK, costInMMK: costMMK, profitInMMK: totalMMK - costMMK,
         paymentMethod: selectedPayment, operator: currentRole, items: [...cart]
       };
       state.records.unshift(rec);
-      saveState(); cart = []; closeModal('checkoutModal');
+      saveState(); cart = []; checkoutDiscountCurr = 0; closeModal('checkoutModal');
       renderPosCart(); renderPosProducts();
       showToast(`${t('saleSuccess')}! ${fmtMoney(totalCurr, selectedCurrency)}`);
       if (shouldPrint) printReceipt(rec);
