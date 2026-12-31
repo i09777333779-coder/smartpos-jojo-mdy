@@ -351,14 +351,29 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-4">
+            <!-- 1. 今日各币种实收 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
               <h2 class="text-xs font-bold text-slate-800 mb-3 flex items-center gap-1.5">
                 <i data-lucide="coins" class="w-4 h-4 text-amber-500"></i>
                 <span data-i18n="currencyBreakdown">今日各币种实收</span>
               </h2>
-              <div id="dashCurrencyBreakdown" class="grid grid-cols-2 gap-2.5"></div>
+              <div id="dashCurrencyBreakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
             </div>
+
+            <!-- 2. 今日卖出商品明细 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="receipt-text" class="w-4 h-4 text-indigo-600"></i>
+                  <span data-i18n="todaySoldItems">今日卖出商品明细</span>
+                </h2>
+                <span id="dashTodaySoldSkuCount" class="text-[11px] font-bold text-slate-400">0 SKU</span>
+              </div>
+              <div id="dashTodaySoldList" class="divide-y divide-slate-100 text-xs"></div>
+            </div>
+
+            <!-- 3. 低库存预警 -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
               <div class="flex items-center justify-between mb-3">
                 <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -369,18 +384,6 @@
               </div>
               <div id="dashLowStockList" class="space-y-2"></div>
             </div>
-          </div>
-
-          <!-- 今日卖出商品明细 -->
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="receipt-text" class="w-4 h-4 text-indigo-600"></i>
-                <span data-i18n="todaySoldItems">今日卖出商品明细</span>
-              </h2>
-              <span id="dashTodaySoldSkuCount" class="text-[11px] font-bold text-slate-400">0 SKU</span>
-            </div>
-            <div id="dashTodaySoldList" class="divide-y divide-slate-100 text-xs"></div>
           </div>
         </section>
 
